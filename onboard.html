@@ -25,6 +25,39 @@ a{color:inherit}
 button{font-family:inherit}
 :focus-visible{outline:2px solid var(--cy);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* ===== Landing (hero, crawl, pitch, stats). Full-bleed inside the padded main column. ===== */
+.lp{--ow:#F0EDE6;--cyan:#AADDDD;--cdim:#5A9EA0;--blk:#000}
+.lp-hero{position:relative;aspect-ratio:4/5;overflow:hidden;margin:-28px -20px 0}
+.lp-hero img{width:100%;height:100%;object-fit:cover;object-position:center 20%;filter:brightness(.6) saturate(0) contrast(1.1);display:block}
+.lp-fade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 30%,rgba(0,0,0,.7) 70%,#050505 100%)}
+.lp-hero-text{position:absolute;bottom:0;left:0;right:0;padding:24px 20px 26px}
+.lp-loc{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--sand);margin-bottom:10px}
+.lp-loc::before{content:'';width:5px;height:5px;background:var(--sand);border-radius:50%;animation:lpdot 2.5s ease-in-out infinite}
+@keyframes lpdot{0%,100%{opacity:1}50%{opacity:.3}}
+.lp-hl{font-family:var(--fd);font-size:clamp(72px,22vw,110px);line-height:.88;letter-spacing:2px;color:var(--ow);display:block}
+.lp-hl .cy{color:var(--cyan)}
+.lp-mq{background:var(--cyan);padding:10px 0;overflow:hidden;margin:0 -20px}
+.lp-mq div{display:flex;gap:40px;white-space:nowrap;animation:lpmq 26s linear infinite;width:max-content}
+.lp-mq span{font-family:var(--fd);font-size:14px;letter-spacing:3px;color:#000;flex-shrink:0}
+@keyframes lpmq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.lp-pitch{padding:34px 0 28px}
+.lp-eye{font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--cdim);display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.lp-eye::before{content:'';width:18px;height:1px;background:var(--cdim)}
+.lp-head{font-family:var(--fd);font-weight:400;font-size:clamp(40px,12vw,54px);line-height:.93;letter-spacing:1px;margin-bottom:16px}
+.lp-head em{font-style:normal;color:var(--cyan)}
+.lp-body{font-size:16px;font-weight:300;color:var(--muted);line-height:1.65;font-style:italic}
+.lp-body strong{color:var(--ow);font-style:normal;font-weight:600}
+.lp-proof{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(170,221,221,.1);margin:0 -20px}
+.lp-proof>div{background:#050505;padding:20px}
+.lp-proof .pn{font-family:var(--fd);font-size:38px;letter-spacing:-1px;color:var(--cyan);line-height:1;display:block;margin-bottom:4px}
+.lp-proof .pl{font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted)}
+.lp-form{padding-top:34px}
+.lp-formhead{font-family:var(--fd);font-size:34px;letter-spacing:2px;line-height:1}
+.lp-form .already{margin-top:12px}
+select.fi{-webkit-appearance:none;appearance:none;padding-right:44px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23AADDDD' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+select.fi:invalid{color:rgba(240,237,230,.45)}
+select.fi option{color:#F0EDE6;background:#111}
 </style>
 </head>
 <body>
@@ -106,10 +139,14 @@ h2{font-family:var(--fd);font-weight:400;font-size:40px;line-height:.95;letter-s
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lt">
     <div class="sheet-hd"><h2 id="lt">LOG IN</h2>
       <button class="x" id="lx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
-    <p class="s">Enter the mobile number you applied with to see your journey.</p>
+    <p class="s" id="ls">Enter the mobile number you applied with to see your journey.</p>
+    <div class="seg" role="tablist" aria-label="Log in with">
+      <button type="button" class="on" id="tm" role="tab" aria-selected="true">Mobile number</button>
+      <button type="button" id="ti" role="tab" aria-selected="false">Employee ID</button>
+    </div>
     <form id="lf" novalidate>
-      <label class="fl" for="lp">Mobile number</label>
-      <div class="phw" id="lw"><span class="php">+1</span>
+      <label class="fl" for="lp" id="ll">Mobile number</label>
+      <div class="phw" id="lw"><span class="php" id="lpre">+1</span>
         <input class="fi" id="lp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(562) 000-0000"></div>
       <div class="emsg" id="le" role="alert"></div>
       <button class="btn" id="lb" type="submit">SEE MY JOURNEY</button>
@@ -191,6 +228,9 @@ h2{font-family:var(--fd);font-weight:400;font-size:40px;line-height:.95;letter-s
 </style>
 
 <style>
+.seg{display:flex;gap:0;margin-bottom:16px;border:1px solid var(--line)}
+.seg button{flex:1;min-height:44px;background:none;border:0;color:var(--muted);font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer}
+.seg button.on{background:rgba(170,221,221,.14);color:var(--cy)}
 /* training screens */
 .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-bottom:10px;padding:0;background:none;border:0;color:var(--cy);font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer}
 .back svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -289,7 +329,7 @@ function local(d){ if (!LOC[d]) { try { LOC[d] = JSON.parse(localStorage.getItem
 let ME = null;   // the signed-in person, for progress logging
 function logEvent(d, event, item, value){
   if (DEMO) return;
-  try { fetch(APPS_SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify({action:'progress', mobile:d, repId:(ME && ME.repId) || '', event, item, value})}); } catch (e) {}
+  try { fetch(APPS_SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify({action:'progress', mobile:(ME && ME.mobile) || (/^\d{10}$/.test(d) ? d : ''), repId:(ME && ME.repId) || '', event, item, value})}); } catch (e) {}
 }
 function setLocal(d, k, on){ logEvent(d, k.indexOf('l-') === 0 ? 'lesson' : 'step', k, on ? 'done' : 'undone'); const o = local(d); if (on) o[k] = 1; else delete o[k]; try { localStorage.setItem('rx_l_' + d, JSON.stringify(o)); } catch(e){} }
 function fmtPhone(el){
@@ -301,7 +341,8 @@ function fmtPhone(el){
   });
 }
 async function lookup(d){
-  if (DEMO) return PEOPLE[d] || null;
+  if (DEMO) { if (d.indexOf('id:') === 0) { const k = Object.keys(PEOPLE).find(x => PEOPLE[x].repId === d.slice(3)); return k ? PEOPLE[k] : null; } return PEOPLE[d] || null; }
+  if (d.indexOf('id:') === 0) { const r2 = await fetch(APPS_SCRIPT_URL + '?action=status&id=' + encodeURIComponent(d.slice(3))); return (await r2.json()).person || null; }
   // Needs a new Apps Script endpoint: GET ?action=status&mobile=<10 digits> -> {person:{...}} in the shape above, or {person:null}
   const r = await fetch(APPS_SCRIPT_URL + '?action=status&mobile=' + d);
   return (await r.json()).person || null;
@@ -411,10 +452,32 @@ function setChip(d){ document.querySelectorAll('.chip').forEach(c => c.classList
 
 function applyView(){
   current = null; setTop('out'); setChip(null);
-  $('#view').innerHTML = `<div class="up">
-    <div class="eyebrow">Sunrun &middot; RunX &middot; Original Region</div>
-    <h1>LEVEL<br><em>UP.</em></h1>
-    <p class="lede">Tell us about you. Your recruiter will reach out with next steps.</p>
+  $('#view').innerHTML = `<div class="up lp">
+    <div class="lp-hero">
+      <img src="hero.jpg" alt="" fetchpriority="high">
+      <div class="lp-fade"></div>
+      <div class="lp-hero-text">
+        <div class="lp-loc">Inland Empire &amp; OC, California</div>
+        <span class="lp-hl">LEVEL<br><span class="cy">UP.</span></span>
+      </div>
+    </div>
+    <div class="lp-mq"><div>
+      <span>D2D SO CAL &middot; BUILD CULTURE FORWARD</span><span>D2D WARRIORS &middot; SOCAL'S HIGHEST PAID OFFICES</span>
+      <span>D2D SO CAL &middot; BUILD CULTURE FORWARD</span><span>D2D WARRIORS &middot; SOCAL'S HIGHEST PAID OFFICES</span>
+    </div></div>
+    <div class="lp-pitch">
+      <div class="lp-eye">Who we're looking for</div>
+      <h2 class="lp-head">Not your<br>first <em>rodeo.</em></h2>
+      <p class="lp-body">Original Region runs <strong>Sunrun's most competitive D2D operation in Southern California.</strong> We're not here for beginners &mdash; we're here for veterans who are <strong>ready to get paid like one.</strong></p>
+    </div>
+    <div class="lp-proof">
+      <div><span class="pn">IE+OC</span><span class="pl">Home Base</span></div>
+      <div><span class="pn">#2</span><span class="pl">Sunrun Org SoCal</span></div>
+      <div><span class="pn">D2D</span><span class="pl">Veterans Only</span></div>
+      <div><span class="pn">ORIG</span><span class="pl">Culture Forward</span></div>
+    </div>
+    <div class="lp-form">
+    <div class="lp-formhead">GET IN TOUCH</div>
     <div class="already"><span>Already applied?</span><button class="hbtn" id="li2">Log in</button></div>
     <form id="af" novalidate>
       <div class="fsec"><div class="fsec-lbl">Your info</div>
@@ -430,6 +493,11 @@ function applyView(){
         <div class="fg"><label class="fl" for="ra">Street address <span class="req">*</span></label>
           <input class="fi" id="ra" type="text" placeholder="123 Main St, City, CA 90000" autocomplete="street-address"><span class="emsg" id="ea">Address is required</span></div>
       </div>
+      <div class="fsec"><div class="fsec-lbl">Office</div>
+        <div class="fg"><label class="fl" for="ro">Which office? <span class="req">*</span></label>
+          <select class="fi" id="ro" required><option value="" selected disabled>Select an office</option><option value="Orange County">Orange County</option><option value="Riverside">Riverside</option><option value="Inland OC">Inland OC</option></select>
+          <span class="emsg" id="eo">Please choose an office</span></div>
+      </div>
       <div class="fsec"><div class="fsec-lbl">Recruiter</div>
         <div class="fg"><label class="fl" for="rr">Who recruited you? <span class="req">*</span></label>
           <input class="fi" id="rr" type="text" placeholder="Recruiter's full name"><span class="emsg" id="er">Recruiter name is required</span></div>
@@ -437,14 +505,14 @@ function applyView(){
       <div class="fsec"><div class="fsec-lbl">Experience level</div>
         <span class="fl">Years knocking D2D <span class="req">*</span></span>
         <div class="dk-grid" role="radiogroup" aria-label="Years knocking D2D">
-          <div><input type="radio" name="dk" id="dk0" value="0-1 years"><label for="dk0"><span class="dkv">0&ndash;1</span><span class="dks">Years</span></label></div>
-          <div><input type="radio" name="dk" id="dk2" value="2-4 years"><label for="dk2"><span class="dkv">2&ndash;4</span><span class="dks">Years</span></label></div>
-          <div><input type="radio" name="dk" id="dk5" value="5+ years"><label for="dk5"><span class="dkv">5+</span><span class="dks">Years</span></label></div>
+          <div><input type="radio" name="dk" id="dk0" value="0 years"><label for="dk0"><span class="dkv">0</span><span class="dks">Years</span></label></div>
+          <div><input type="radio" name="dk" id="dk2" value="1-2 years"><label for="dk2"><span class="dkv">1&ndash;2</span><span class="dks">Years</span></label></div>
+          <div><input type="radio" name="dk" id="dk5" value="3+ years"><label for="dk5"><span class="dkv">3+</span><span class="dks">Years</span></label></div>
         </div><span class="emsg" id="edk">Select your experience</span>
       </div>
       <div class="gerr" id="gerr" role="alert"></div>
       <button class="btn" id="sb" type="submit">SUBMIT APPLICATION</button>
-    </form></div>`;
+    </form></div></div>`;
   $('#li2').addEventListener('click', () => openLogin());
   fmtPhone($('#rm'));
   $('#af').addEventListener('submit', e => { e.preventDefault(); submitApply(); });
@@ -459,6 +527,7 @@ function submitApply(){
   if ($('#rm').value.replace(/\D/g,'').length < 10) { bad('rmw','em'); ok = false; }
   if (!/.+@.+\..+/.test($('#re').value.trim())) { bad('re','ee'); ok = false; }
   if (!$('#ra').value.trim()) { bad('ra','ea'); ok = false; }
+  if (!$('#ro').value) { bad('ro','eo'); ok = false; }
   if (!$('#rr').value.trim()) { bad('rr','er'); ok = false; }
   if (!document.querySelector('input[name="dk"]:checked')) { $('#edk').classList.add('show'); ok = false; }
   if (!ok) { const f = document.querySelector('.emsg.show'); if (f) f.scrollIntoView({block:'center',behavior:'smooth'}); return; }
@@ -466,7 +535,7 @@ function submitApply(){
   const btn = $('#sb'); btn.disabled = true; btn.textContent = 'SENDING...';
   const payload = {status:'Pending', name, mobile, email:$('#re').value.trim(), address:$('#ra').value.trim(),
     referral:$('#rr').value.trim(),
-    office:'Orange County', // data value for the Consul sheet; not shown anywhere in the UI
+    office:$('#ro').value,
     inputDate:new Date().toISOString().replace('T',' ').slice(0,19),
     notes:'D2D Experience: ' + document.querySelector('input[name="dk"]:checked').value + ' | Via recruit form'};
   const finish = () => applied(name, mobile);
@@ -493,9 +562,12 @@ function messageView(h){ $('#view').innerHTML = `<div class="up msg">${h}</div>`
 async function enter(d, remember){
   let p;
   try { p = await lookup(d); if (p && !DEMO) await loadLessons(); } catch(e){ return {error:'We could not reach the server. Check your connection and try again.'}; }
-  if (!p) return {error:'We cannot find that number. Check the digits, or text ' + ADMIN + '.'};
-  current = d; ME = p; setTop('in'); setChip(d);
-  if (remember) store.set(d);
+  if (!p) return {error:(d.indexOf('id:') === 0 ? 'We cannot find that Employee ID. Check the digits, or text ' : 'We cannot find that number. Check the digits, or text ') + ADMIN + '.'};
+  const q = d;                                   // what the person typed: 10-digit phone or "id:<Rep ID>"
+  if (p.repId) d = 'r' + p.repId;                // hired: local ticks follow the Rep ID, whichever way they sign in
+  else if (q.indexOf('id:') === 0) d = 'i' + q.slice(3);
+  current = d; ME = p; setTop('in'); setChip(q);
+  if (remember) store.set(q);
   if (p.status === 'NO' || p.status === 'Quit') {
     messageView(`<h1>THANK<br>YOU.</h1><p>Thank you for your interest in Sunrun. Please text if you have any questions.</p>
       <div class="callout"><div class="k">Text</div>${tel()}</div>`);
@@ -712,15 +784,38 @@ function lessonView(p, d, id){
 function signOut(){ store.set(null); applyView(); window.scrollTo(0,0); }
 
 // ===== Login sheet =====
+let loginMode = 'm';   // 'm' = mobile number, 'i' = Employee ID
+function setLoginMode(m){
+  loginMode = m;
+  const lp = $('#lp');
+  $('#tm').classList.toggle('on', m === 'm'); $('#ti').classList.toggle('on', m === 'i');
+  $('#tm').setAttribute('aria-selected', m === 'm'); $('#ti').setAttribute('aria-selected', m === 'i');
+  $('#ll').textContent = m === 'm' ? 'Mobile number' : 'Employee ID';
+  $('#lpre').style.display = m === 'm' ? '' : 'none';
+  $('#ls').textContent = m === 'm' ? 'Enter the mobile number you applied with to see your journey.' : 'Hired? Enter your Employee ID (your Sunrun ID) to see your journey.';
+  lp.type = m === 'm' ? 'tel' : 'text'; lp.inputMode = m === 'm' ? 'tel' : 'numeric';
+  lp.placeholder = m === 'm' ? '(562) 000-0000' : 'Your Employee ID';
+  lp.autocomplete = m === 'm' ? 'tel' : 'off';
+  lp.value = ''; $('#le').classList.remove('show'); $('#lw').classList.remove('bad');
+}
 function openLogin(prefill){
   $('#scrim').classList.add('show');
-  $('#le').classList.remove('show'); $('#lw').classList.remove('bad');
-  const lp = $('#lp'); lp.value = '';
+  setLoginMode('m');
+  const lp = $('#lp');
   if (prefill) { lp.value = prefill; lp.dispatchEvent(new Event('input')); }
   setTimeout(() => lp.focus(), 60);
 }
+$('#tm').addEventListener('click', () => { setLoginMode('m'); $('#lp').focus(); });
+$('#ti').addEventListener('click', () => { setLoginMode('i'); $('#lp').focus(); });
 function closeLogin(){ $('#scrim').classList.remove('show'); }
-fmtPhone($('#lp'));
+$('#lp').addEventListener('input', e => {
+  const el = e.target;
+  if (loginMode === 'i') { el.value = el.value.replace(/[^0-9A-Za-z-]/g, '').slice(0, 20); return; }
+  let v = el.value.replace(/\D/g,'').slice(0,10);
+  if (v.length >= 6) v = '('+v.slice(0,3)+') '+v.slice(3,6)+'-'+v.slice(6);
+  else if (v.length >= 3) v = '('+v.slice(0,3)+') '+v.slice(3);
+  el.value = v;
+});
 $('#lx').addEventListener('click', closeLogin);
 $('#scrim').addEventListener('click', e => { if (e.target.id === 'scrim') closeLogin(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLogin(); });
@@ -728,8 +823,9 @@ $('#lf').addEventListener('submit', async e => {
   e.preventDefault();
   const err = m => { $('#le').textContent = m; $('#le').classList.add('show'); $('#lw').classList.add('bad'); };
   $('#le').classList.remove('show'); $('#lw').classList.remove('bad');
-  const d = $('#lp').value.replace(/\D/g,'').slice(-10);
-  if (d.length < 10) return err('Enter all 10 digits of your mobile number.');
+  let d;
+  if (loginMode === 'i') { const id = $('#lp').value.trim(); if (id.length < 3) return err('Enter your Employee ID.'); d = 'id:' + id; }
+  else { d = $('#lp').value.replace(/\D/g,'').slice(-10); if (d.length < 10) return err('Enter all 10 digits of your mobile number.'); }
   const b = $('#lb'); b.disabled = true; b.textContent = 'LOOKING...';
   const r = await enter(d, true);
   b.disabled = false; b.textContent = 'SEE MY JOURNEY';
