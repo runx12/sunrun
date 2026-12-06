@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#050505">
+<title>RunX Onboarding App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one full-height phone column. Header, then either the apply page or the journey (a vertical stack of step boxes). Login is a bottom sheet over either. */
+:root{
+  --bg:#050505; --ink:#F0EDE6; --muted:rgba(240,237,230,.68); --line:rgba(240,237,230,.16);
+  --card:rgba(240,237,230,.06); --cy:#AADDDD; --grn:#2DC48E; --sand:#F2CF9C; --bad:#FF8A8A;
+  --fd:'Bebas Neue',Impact,sans-serif; --fb:'DM Sans','Helvetica Neue',Helvetica,Arial,sans-serif;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:16px;line-height:1.5;overflow-x:hidden}
+a{color:inherit}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<style>
+.app{max-width:430px;margin:0 auto;min-height:100svh;display:flex;flex-direction:column;position:relative;padding-top:env(safe-area-inset-top);
+  background:radial-gradient(120% 45% at 50% 0%,rgba(170,221,221,.14),transparent 60%),var(--bg)}
+@media (min-width:600px){body{background:#000}.app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:12px}
+.runx{font-family:var(--fd);font-size:30px;letter-spacing:3px;line-height:1}
+.runx b{color:var(--cy);font-weight:400}
+.tag{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.hbtn{background:none;border:1px solid var(--cy);color:var(--cy);font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;min-height:44px;padding:0 18px;border-radius:0;cursor:pointer}
+.hbtn.quiet{border-color:var(--line);color:var(--ink)}
+.hbtn:active{transform:scale(.98)}
+main{flex:1;display:flex;flex-direction:column;padding:28px 20px 40px}
+.eyebrow{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--cy);font-weight:700;margin-bottom:10px}
+h1{font-family:var(--fd);font-weight:400;font-size:clamp(54px,17vw,76px);line-height:.92;letter-spacing:1px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--cy)}
+h2{font-family:var(--fd);font-weight:400;font-size:40px;line-height:.95;letter-spacing:1px}
+.lede{color:var(--muted);margin-top:16px;max-width:36ch}
+.up{animation:up .6s cubic-bezier(.16,1,.3,1) both}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+</style>
+<header class="top">
+  <div class="brand"><span class="runx">RUN<b>X</b></span><span class="tag">Original</span></div>
+  <div id="topRight"></div>
+</header>
+<main id="view"></main>
+
+<style>
+/* apply page */
+.already{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:26px;padding:14px 16px;border:1px solid var(--line);background:var(--card)}
+.already span{font-size:15px;color:var(--muted)}
+.fsec{margin-top:30px}
+.fsec-lbl{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--cy);font-weight:700;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.fg{margin-bottom:16px}
+.fl{display:block;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;font-weight:700}
+.req{color:var(--cy)}
+.fi{width:100%;height:58px;background:var(--card);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:18px;padding:0 14px;border-radius:0;outline:none}
+.fi:focus,.phw:focus-within{border-color:var(--cy)}
+.fi.bad,.phw.bad{border-color:var(--bad)}
+.phw{display:flex;border:1px solid var(--line);background:var(--card)}
+.phw .fi{border:0;background:none;flex:1;min-width:0}
+.php{display:flex;align-items:center;padding:0 14px;color:var(--muted);border-right:1px solid var(--line)}
+.emsg{display:none;color:var(--bad);font-size:14px;margin-top:6px}
+.emsg.show{display:block}
+.dk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dk-grid input{position:absolute;opacity:0;pointer-events:none}
+.dk-grid label{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:84px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.dkv{font-family:var(--fd);font-size:34px;line-height:1;letter-spacing:1px}
+.dks{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.dk-grid input:checked+label{border-color:var(--cy);background:rgba(170,221,221,.12)}
+.dk-grid input:checked+label .dkv{color:var(--cy)}
+.dk-grid input:focus-visible+label{outline:2px solid var(--cy);outline-offset:3px}
+.btn{display:block;width:100%;min-height:60px;margin-top:18px;background:var(--cy);color:#000;border:0;border-radius:0;font-family:var(--fd);font-size:25px;letter-spacing:3px;cursor:pointer}
+.btn:disabled{opacity:.55}
+.btn:active{transform:scale(.99)}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line);margin-top:12px}
+.gerr{display:none;margin-top:14px;color:var(--bad)}
+.gerr.show{display:block}
+.fine{margin-top:22px;color:var(--muted);font-size:14px}
+</style>
+
+<style>
+/* login sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.scrim.show{display:flex}
+.sheet{width:100%;max-width:430px;background:#0E0F10;border-top:2px solid var(--cy);padding:22px 20px calc(24px + env(safe-area-inset-bottom));animation:sheet .3s cubic-bezier(.16,1,.3,1) both}
+@keyframes sheet{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.x{flex:none;width:44px;height:44px;margin:-8px -10px 0 0;background:none;border:0;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.x svg{width:22px;height:22px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;fill:none}
+.sheet p.s{color:var(--muted);margin:10px 0 18px}
+</style>
+<div class="scrim" id="scrim">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lt">
+    <div class="sheet-hd"><h2 id="lt">LOG IN</h2>
+      <button class="x" id="lx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+    <p class="s">Enter the mobile number you applied with to see your journey.</p>
+    <form id="lf" novalidate>
+      <label class="fl" for="lp">Mobile number</label>
+      <div class="phw" id="lw"><span class="php">+1</span>
+        <input class="fi" id="lp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(562) 000-0000"></div>
+      <div class="emsg" id="le" role="alert"></div>
+      <button class="btn" id="lb" type="submit">SEE MY JOURNEY</button>
+    </form>
+  </div>
+</div>
+
+<style>
+/* journey: a vertical stack of step boxes on a rail */
+.hi .go{margin-top:18px;display:inline-flex;align-items:center;gap:8px;min-height:44px;background:none;border:0;color:var(--cy);font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;padding:0}
+.hi .go svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.stack{list-style:none;margin-top:30px}
+.box{position:relative;padding:0 0 14px 46px}
+.box::before{content:'';position:absolute;left:13px;top:34px;bottom:-14px;width:2px;background:var(--line)}
+.box:last-child::before{display:none}
+.box.done::before{background:var(--cy);opacity:.5}
+.dot{position:absolute;left:0;top:14px;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;font-family:var(--fd);font-size:16px;color:var(--muted)}
+.dot svg{width:15px;height:15px;stroke:#000;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.box.done .dot{background:var(--grn);border-color:var(--grn)}
+.box.current .dot{border-color:var(--cy);box-shadow:0 0 0 5px rgba(170,221,221,.2)}
+.box.current .dot::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--cy)}
+.box.pinned .dot{border-color:var(--cy)}
+.card{border:1px solid var(--line);background:var(--card);scroll-margin-top:96px;transition:opacity .3s}
+.box.current .card{border-color:var(--cy);background:rgba(170,221,221,.08)}
+.box.pinned .card{border-color:rgba(170,221,221,.55);background:rgba(170,221,221,.05)}
+.box.pinned .hd .s{color:var(--cy)}
+.box.done .card{opacity:.5}
+.box.done.open .card,.box.done .card:hover{opacity:.95}
+.box.future .card{opacity:.72}
+.hd{width:100%;display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 16px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.hd .t{flex:1;min-width:0}
+.hd .n{display:block;font-weight:700;font-size:17px;line-height:1.25}
+.hd .s{display:block;font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.box.current .hd .s{color:var(--cy)}
+.box.done .hd .s{color:var(--grn)}
+.chev{flex:none;width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.box.open .chev{transform:rotate(180deg)}
+.pn{display:none;padding:2px 16px 18px}
+.box.open .pn{display:block}
+.pn p{color:var(--muted);margin-bottom:12px}
+.pn p b{color:var(--ink)}
+.pn ol{margin:0 0 12px;padding-left:20px;display:flex;flex-direction:column;gap:10px}
+.pn li::marker{color:var(--cy);font-weight:700}
+.warn{border-left:3px solid var(--sand);background:rgba(242,207,156,.1);padding:10px 12px;font-size:15px}
+.warn b{color:var(--sand);display:block;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:2px}
+.tel{display:block;font-family:var(--fd);font-size:40px;letter-spacing:2px;line-height:1.1;text-decoration:none;color:var(--ink);margin-top:2px}
+.tel:hover{color:var(--cy)}
+.k{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.link{background:none;border:0;color:var(--muted);font-size:14px;text-decoration:underline;min-height:44px;padding:0 4px;cursor:pointer}
+.ext{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:6px;border:1px solid var(--cy);color:var(--cy);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;font-size:14px;text-decoration:none}
+.pn .btn{margin-top:6px;font-size:21px;line-height:1.1;padding:10px 8px;letter-spacing:2px}
+.idcard{border:1px solid var(--cy);background:linear-gradient(135deg,rgba(170,221,221,.16),rgba(170,221,221,.04));padding:16px 18px;margin:6px 0 14px}
+.idcard b{display:block;font-family:var(--fd);font-weight:400;font-size:58px;letter-spacing:3px;line-height:1;color:var(--cy);margin:4px 0 6px}
+.idcard .nm{display:block;font-weight:700;font-size:18px}
+.msg{margin-top:26px}
+.msg .callout{border:1px solid var(--line);background:var(--card);padding:18px;margin-top:22px}
+.msg p{margin-top:14px;color:var(--muted)}
+.msg p:first-of-type{margin-top:22px}
+</style>
+
+<style>
+/* combine box */
+.days{display:flex;align-items:baseline;gap:12px;margin:4px 0 16px}
+.days b{font-family:var(--fd);font-weight:400;font-size:104px;line-height:.85;color:var(--cy);letter-spacing:1px}
+.days.low b{color:var(--sand)}
+.days span{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:700;line-height:1.3}
+.met{margin-top:14px}
+.met .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.met .r span{font-weight:700}
+.met .r b{font-family:var(--fd);font-weight:400;font-size:30px;letter-spacing:1px}
+.met small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.track{height:8px;background:var(--line);margin-top:6px}
+.track i{display:block;height:100%;background:var(--cy)}
+.track i.full{background:var(--grn)}
+.met.sm .r b{font-size:24px}
+.sub{margin:22px 0 2px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--cy);font-weight:700}
+.big{font-family:var(--fd);font-size:46px;line-height:.95;letter-spacing:1px}
+.big em{font-style:normal;color:var(--cy)}
+</style>
+
+<style>
+/* training screens */
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-bottom:10px;padding:0;background:none;border:0;color:var(--cy);font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer}
+.back svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.secs{margin-top:22px}
+.sec{border:1px solid var(--line);background:var(--card);margin-top:10px}
+.sec>button{width:100%;display:flex;align-items:center;gap:12px;min-height:60px;padding:12px 16px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.sec .sn{flex:1;min-width:0;font-weight:700;font-size:17px;line-height:1.25}
+.sec .sc{display:block;font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);font-weight:400;margin-top:2px}
+.sec .ls{display:none;border-top:1px solid var(--line)}
+.sec.open .ls{display:block}
+.sec.open .chev{transform:rotate(180deg)}
+.les{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 16px;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;text-align:left}
+.les:last-child{border-bottom:0}
+button.les{cursor:pointer}
+button.les:hover{background:rgba(170,221,221,.07)}
+.les .lt{flex:1;min-width:0}
+.les.soon{color:var(--muted)}
+.les .tg{flex:none;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);padding:2px 8px}
+.les .ck{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.les.did .ck{background:var(--grn);border-color:var(--grn)}
+.les .ck svg{width:12px;height:12px;stroke:#000;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.ltitle{font-family:var(--fd);font-weight:400;font-size:clamp(40px,12vw,54px);line-height:.95;letter-spacing:1px;margin-top:2px;text-wrap:balance}
+.lesson{margin-top:22px}
+.lesson h3{font-family:var(--fd);font-weight:400;font-size:28px;letter-spacing:1px;color:var(--cy);margin:28px 0 8px;line-height:1}
+.lesson h3:first-child{margin-top:0}
+.lesson p{margin-bottom:12px}
+.lesson ul,.lesson ol{padding-left:22px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
+.lesson li::marker{color:var(--cy);font-weight:700}
+.pager{display:flex;gap:10px;margin-top:12px}
+.pager .btn{margin-top:0;font-size:20px;flex:1}
+.pager .btn[disabled]{opacity:.35}
+</style>
+<style>
+/* sample-data bar: remove when the sheet is connected */
+.demo{position:sticky;bottom:0;display:flex;align-items:center;background:rgba(5,5,5,.96);border-top:1px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(6px);z-index:20}
+.demo .lbl{flex:none;padding:0 12px 0 20px;font-size:10px;line-height:1.2;letter-spacing:1.5px;text-transform:uppercase;color:var(--sand);font-weight:700}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 20px 0 0;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:0 14px;background:none;border:1px solid var(--line);color:var(--ink);font-size:14px;border-radius:0;cursor:pointer;white-space:nowrap}
+.chip.on{border-color:var(--cy);color:var(--cy)}
+</style>
+<footer class="demo" id="demo" aria-label="Sample data">
+  <div class="lbl">Sample<br>data</div>
+  <div class="chips" id="chips"></div>
+</footer>
+
+</div>
+
+<script>
+// ===== Settings =====
+// DEMO = true: sample people, and Submit does not post anywhere. Set false on your own domain to use the real sheet.
+const DEMO = false;
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzc5CTIURuhD13VuQxx2k9OVUtZ8EeYifcYMppcGzM2-TMP2_7UP76AFL-OqOuu6K0JtA/exec';
+const ADMIN = '(562) 561-2688', ADMIN_TEL = '+15625612688';
+
+// ===== Sample people (shape the Apps Script lookup should return when DEMO is false) =====
+// status: Pending | YES | Offer Sent | NO | Quit.  repId: Rep ID on the Onboarding row (its presence means hired).  leader, squad: Onboarding tab.  done: i9, bg, chat step ticks (set by admin).
+// training: {compliance, repBasic} from New Hires tab.  combine: row from In Combine tab (appears once the first Terros account exists).
+const PEOPLE = {
+  '5625550101': {name:'Marcus Reyes',  status:'Pending',    leader:'Kendl Hansen', squad:'Aurum'},
+  '5625550102': {name:'Dana Whitfield',status:'YES',        leader:'Chase Hermansen', squad:'Forge'},
+  '5625550103': {name:'Chris Alvarez', status:'NO'},
+  '5625550104': {name:'Taylor Brooks', status:'Quit'},
+  '5625550105': {name:'Jordan Kim',    status:'Offer Sent', leader:'Erik Oh', squad:'', done:{}},
+  '5625550106': {name:'Priya Shah',    status:'Offer Sent', leader:'Branson Hadfield', squad:'Grit', done:{i9:1}},
+  '5625550107': {name:'Luis Ortega',   status:'Offer Sent', leader:'Kendl Hansen', leaderPhone:'8015550142', squad:'Aurum', repId:'599001', hired:'Dec 1, 2026', done:{i9:1,bg:1,chat:1}, training:{compliance:30,repBasic:0}},
+  '5625550108': {name:'Aisha Grant',   status:'Offer Sent', leader:'Branson Hadfield', leaderPhone:'3855550177', squad:'Grit', repId:'599002', hired:'Oct 20, 2026', done:{i9:1,bg:1,chat:1}, training:{compliance:100,repBasic:60},
+                 combine:{status:'In Combine',daysLeft:61,sra:5,cap:3,ic:1}},
+  '5625550109': {name:'Devon Pierce',  status:'Offer Sent', leader:'Chase Hermansen', squad:'Forge', repId:'599003', hired:'Aug 4, 2026', done:{i9:1,bg:1,chat:1}, training:{compliance:100,repBasic:100},
+                 combine:{status:'Drafted',daysLeft:0,sra:13,cap:8,ic:5}},
+  '5625550110': {name:'Jalen Moore',   status:'Offer Sent', leader:'Erik Oh', squad:'5M', repId:'599004', hired:'Jul 2, 2026', done:{i9:1,bg:1,chat:1}, training:{compliance:100,repBasic:100},
+                 combine:{status:'Missed The Draft',daysLeft:0,sra:8,cap:4,ic:2}},
+  '5625550111': {name:'Sam Rivera',    status:'Offer Sent', leader:'Erik Oh', squad:'Synergy', repId:'599005', hired:'Sep 8, 2026', done:{i9:1,bg:1,chat:1},
+                 combine:{status:'Termed',daysLeft:0,sra:2,cap:1,ic:0}}
+};
+const CHIPS = [['5625550101','Pending'],['5625550102','Approved'],['5625550105','Offer sent'],['5625550106','I-9 done'],['5625550107','Hired'],['5625550108','In Combine'],['5625550109','Drafted'],['5625550110','Missed draft'],['5625550111','Termed'],['5625550103','Not selected']];
+const TERROS = 'https://apps.apple.com/us/app/terros/id6444381162';
+const OKTA = 'https://sunrun.okta.com/app/UserHome';
+
+// ===== Helpers =====
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const first = n => n.split(' ')[0];
+const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const CHEV = '<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+const DOWN = '<svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
+const prettyPhone = v => { const x = String(v).replace(/\D/g,'').slice(-10); return x.length===10 ? `(${x.slice(0,3)}) ${x.slice(3,6)}-${x.slice(6)}` : v; };
+const tel = () => `<a class="tel" href="tel:${ADMIN_TEL}">${ADMIN}</a>`;
+const store = {
+  get(){ try { return localStorage.getItem('rx_phone'); } catch(e){ return null; } },
+  set(v){ try { v ? localStorage.setItem('rx_phone', v) : localStorage.removeItem('rx_phone'); } catch(e){} }
+};
+// Rep-side ticks (emails found, I-9 done). Stored on this phone only; they just move the rep to the next box. The sheet stays the source of truth.
+const LOC = {};
+function local(d){ if (!LOC[d]) { try { LOC[d] = JSON.parse(localStorage.getItem('rx_l_' + d) || '{}'); } catch(e){ LOC[d] = {}; } } return LOC[d]; }
+let ME = null;   // the signed-in person, for progress logging
+function logEvent(d, event, item, value){
+  if (DEMO) return;
+  try { fetch(APPS_SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify({action:'progress', mobile:d, repId:(ME && ME.repId) || '', event, item, value})}); } catch (e) {}
+}
+function setLocal(d, k, on){ logEvent(d, k.indexOf('l-') === 0 ? 'lesson' : 'step', k, on ? 'done' : 'undone'); const o = local(d); if (on) o[k] = 1; else delete o[k]; try { localStorage.setItem('rx_l_' + d, JSON.stringify(o)); } catch(e){} }
+function fmtPhone(el){
+  el.addEventListener('input', () => {
+    let v = el.value.replace(/\D/g,'').slice(0,10);
+    if (v.length >= 6) v = '('+v.slice(0,3)+') '+v.slice(3,6)+'-'+v.slice(6);
+    else if (v.length >= 3) v = '('+v.slice(0,3)+') '+v.slice(3);
+    el.value = v;
+  });
+}
+async function lookup(d){
+  if (DEMO) return PEOPLE[d] || null;
+  // Needs a new Apps Script endpoint: GET ?action=status&mobile=<10 digits> -> {person:{...}} in the shape above, or {person:null}
+  const r = await fetch(APPS_SCRIPT_URL + '?action=status&mobile=' + d);
+  return (await r.json()).person || null;
+}
+
+// ===== Journey model =====
+// Order is fixed. Done boxes float to the top and fade. The first box that is not done, not admin-run and not pinned is "up next".
+const PRE  = ['app','squad','emails','i9','bg','hired'];
+const POST = ['app','squad','emails','i9','bg','hired','chat','training','combine','draft'];
+const ADMIN_BOX = {squad:1, chat:1};   // admin does these; they never take the "up next" spot
+const PINNED = {training:1};           // opens at hire, never closes, never fades
+
+function metric(label, now, goal, note){
+  const pct = Math.min(100, Math.round(now / goal * 100));
+  return `<div class="met"><div class="r"><span>${label}</span><b>${now} / ${goal}</b></div>
+    <div class="track"><i class="${now>=goal?'full':''}" style="width:${pct}%"></i></div><small>${note}</small></div>`;
+}
+function pctBar(label, v){
+  return `<div class="met sm"><div class="r"><span>${label}</span><b>${v}%</b></div><div class="track"><i class="${v>=100?'full':''}" style="width:${v}%"></i></div></div>`;
+}
+function defs(p, S, L, cur){
+  const c = p.combine, drafted = c && c.status === 'Drafted', T = p.training;
+  const btn = (act, label) => `<button class="btn" data-act="${act}">${label}</button>`;
+  const undo = (act, on) => on ? `<button class="link" data-act="${act}">Undo</button>` : '';
+  return {
+    app: {
+      t: p.status === 'YES' ? "You're approved" : 'Application received',
+      sum: 'Application approved',
+      body: p.status === 'Pending' ? `
+        <p>Welcome to the RunX onboarding app for the Original Region. Your application is being processed.</p>
+        <p>Be on the lookout for emails from Sunrun in the next 24 hours. Check your spam and junk folders as well, and follow the instructions in each email.</p>
+        <p>If you have any questions, reach out to me, your administrator. I have texted you from this number:</p>${tel()}`
+      : p.status === 'YES' ? `
+        <p>You've been approved to move forward. Sunrun will email you onboarding instructions in the next 24 hours. Check your spam and junk folders too.</p>
+        <p>Questions? Text your administrator:</p>${tel()}`
+      : `<p>You were approved and your onboarding emails were sent.</p>`
+    },
+    squad: {
+      t: 'Squad & leader', sum: 'Squad: ' + (p.squad || 'Not Assigned'),
+      body: `<p><b>Your leader:</b> ${p.leader ? esc(p.leader) : 'Not assigned yet'}</p>
+        ${p.leader && p.leaderPhone ? `<a class="tel" href="tel:+1${String(p.leaderPhone).replace(/\D/g,'').slice(-10)}">${esc(prettyPhone(p.leaderPhone))}</a>` : ''}
+        <p><b>Your squad:</b> ${p.squad ? esc(p.squad) : 'Not Assigned'}</p>
+        ${p.squad ? '' : '<p>Your admin assigns your squad and leader. Nothing for you to do.</p>'}`
+    },
+    emails: {t:'Check your email', sum:'Emails found', body:`
+      <p>Sunrun sent you 16 emails. Open each one and follow its instructions. They can take a few minutes to arrive.</p>
+      <div class="warn"><b>Check spam</b>Look in your spam and junk folders too. Can't find them? Text ${ADMIN}.</div>
+      ${cur === 'emails' ? btn('emails', "I'VE FOUND MY EMAILS") : undo('un-emails', L.emails && !S.i9)}`},
+    i9: {t:'Complete your I-9', sum: S.i9 ? 'I-9 complete' : 'Marked done by you', body:`
+      <ol><li><b>Section 1 is yours.</b> Fill it out yourself.</li>
+      <li>You will be asked for the <b>email of an authorized Sunrun representative</b>. That means someone you authorize to check your IDs for Sunrun.</li>
+      <li><b>Pick someone near you.</b> They must see your IDs in person.</li>
+      <li>That person fills out <b>Section 2</b>.</li></ol>
+      <div class="warn"><b>Most common delay</b>Choosing someone who cannot meet you in person. Choose before you start.</div>
+      ${cur === 'i9' ? btn('i9', "I'VE COMPLETED MY I-9") : undo('un-i9', L.i9 && !S.i9)}`},
+    bg: {t:'Background check', sum:'Background check cleared', body:`
+      <ol><li>Open the background check authorization.</li>
+      <li>Enter your <b>full legal name, including your middle name</b>, when you sign.</li>
+      <li>Check the <b>Yes</b> box to authorize Sunrun to run the check.</li></ol>
+      <div class="warn"><b>Most common delay</b>Leaving out the middle name, or not checking Yes.</div>
+      <p style="margin:12px 0 0">Your admin confirms this step once it clears.</p>`},
+    hired: {t:"You're hired", sum:'Hired' + (p.hired ? ' ' + p.hired : ''), body:`
+      <p>Welcome to Sunrun.${p.hired ? ' <b>Hire date: ' + esc(p.hired) + '</b>' : ''}</p>
+      <div class="idcard"><span class="k">Sunrun ID</span><b>${esc(p.repId || '')}</b><span class="nm">${esc(p.name)}</span></div>
+      <p>Keep this number handy. Training, the Combine and your tools are now open below.</p>`},
+    chat: {t:'Google Chat access', sum:'Added to Google Chat', body:`
+      <p>Google Chat is where leaders and reps talk every day. Sign in with the <b>same Sunrun login you use for Okta</b>.</p>
+      <p>Your admin adds you to your spaces. If you don't see them, text ${ADMIN}.</p>
+      <a class="ext" href="https://chat.google.com" target="_blank" rel="noopener">Open Google Chat</a>`},
+    training: {t:'Training', sum:'Training', body:`
+      <div class="sub" style="margin-top:4px">Sunrun Training</div>
+      <p>Your required courses. Log in to Okta, then open the <b>RunX Learning</b> app.</p>
+      ${T ? pctBar('Compliance', T.compliance) + pctBar('Rep Basic', T.repBasic) : '<p>Your progress shows here once your training starts.</p>'}
+      <a class="ext" href="${OKTA}" target="_blank" rel="noopener">Open Okta</a>
+      <div class="sub" style="margin-top:26px">Sales Training</div>
+      <p>Lessons on prospecting, the door approach and solar products. They stay open to you at any time.</p>
+      <button class="btn" data-act="open-training">OPEN SALES TRAINING</button>`},
+    combine: {t:'The Combine', sum: drafted ? 'Combine complete' : 'In Combine',
+      body: !c ? `
+        <p>Your 90 days start when you <b>create your first account in Terros</b>, our sales app. You will need:</p>
+        <ol><li>The homeowner's <b>phone number</b> and <b>email address</b>.</li>
+        <li>Their <b>utility bill</b>.</li>
+        <li>A <b>credit pre-screen</b> run in Terros.</li></ol>
+        <p>Then you have 90 days to reach <b>12 SRAs</b> (Sunrun approved sales) and <b>7 CAPs</b> (customer approved proposals).</p>
+        <a class="ext" href="${TERROS}" target="_blank" rel="noopener">Get Terros on the App Store</a>`
+      : `${drafted ? '' : `<div class="days ${c.daysLeft <= 14 ? 'low' : ''}"><b>${c.daysLeft}</b><span>days left<br>in Combine</span></div>`}
+        ${metric('SRA', c.sra, 12, 'Sunrun approved sales, within your 90 days')}
+        ${metric('CAP', c.cap, 7, 'Customer approved proposals, within your 90 days')}
+        ${metric('IC', c.ic, 5, 'Installs complete, before the trip date')}`},
+    draft: {t:'The Draft', sum:'Drafted',
+      body: drafted ? `<div class="big">YOU GOT<br><em>DRAFTED.</em></div>
+        <p style="margin-top:14px"><b>Congratulations, ${esc(first(p.name))}.</b> You earned a free trip to Mexico.</p>
+        ${c.ic < 5 ? `<p>Reminder: finish ${5 - c.ic} more install${5 - c.ic === 1 ? '' : 's'} complete before the trip date.</p>` : ''}`
+      : `<p>Reach 12 SRAs and 7 CAPs inside your 90 days to get drafted. Drafted reps earn a free trip to Mexico. You also need 5 ICs before the trip date.</p>`}
+  };
+}
+
+// ===== Views =====
+let current = null;
+function setTop(mode){
+  $('#topRight').innerHTML = mode === 'in'
+    ? '<button class="hbtn quiet" id="so">Sign out</button>'
+    : '<button class="hbtn" id="li">Log in</button>';
+  if (mode === 'in') $('#so').addEventListener('click', signOut); else $('#li').addEventListener('click', () => openLogin());
+}
+function setChip(d){ document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.d === d)); }
+
+function applyView(){
+  current = null; setTop('out'); setChip(null);
+  $('#view').innerHTML = `<div class="up">
+    <div class="eyebrow">Sunrun &middot; RunX &middot; Original Region</div>
+    <h1>LEVEL<br><em>UP.</em></h1>
+    <p class="lede">Tell us about you. Your recruiter will reach out with next steps.</p>
+    <div class="already"><span>Already applied?</span><button class="hbtn" id="li2">Log in</button></div>
+    <form id="af" novalidate>
+      <div class="fsec"><div class="fsec-lbl">Your info</div>
+        <div class="fg"><label class="fl" for="rn">Full name <span class="req">*</span></label>
+          <input class="fi" id="rn" type="text" placeholder="First and last name" autocomplete="name"><span class="emsg" id="en">Name is required</span></div>
+        <div class="fg"><label class="fl" for="rm">Mobile number <span class="req">*</span></label>
+          <div class="phw" id="rmw"><span class="php">+1</span><input class="fi" id="rm" type="tel" inputmode="tel" placeholder="(562) 000-0000" autocomplete="tel"></div>
+          <span class="emsg" id="em">Valid phone number required</span></div>
+        <div class="fg"><label class="fl" for="re">Email address <span class="req">*</span></label>
+          <input class="fi" id="re" type="email" inputmode="email" placeholder="you@email.com" autocomplete="email"><span class="emsg" id="ee">Valid email required</span></div>
+      </div>
+      <div class="fsec"><div class="fsec-lbl">Home address</div>
+        <div class="fg"><label class="fl" for="ra">Street address <span class="req">*</span></label>
+          <input class="fi" id="ra" type="text" placeholder="123 Main St, City, CA 90000" autocomplete="street-address"><span class="emsg" id="ea">Address is required</span></div>
+      </div>
+      <div class="fsec"><div class="fsec-lbl">Recruiter</div>
+        <div class="fg"><label class="fl" for="rr">Who recruited you? <span class="req">*</span></label>
+          <input class="fi" id="rr" type="text" placeholder="Recruiter's full name"><span class="emsg" id="er">Recruiter name is required</span></div>
+      </div>
+      <div class="fsec"><div class="fsec-lbl">Experience level</div>
+        <span class="fl">Years knocking D2D <span class="req">*</span></span>
+        <div class="dk-grid" role="radiogroup" aria-label="Years knocking D2D">
+          <div><input type="radio" name="dk" id="dk0" value="0-1 years"><label for="dk0"><span class="dkv">0&ndash;1</span><span class="dks">Years</span></label></div>
+          <div><input type="radio" name="dk" id="dk2" value="2-4 years"><label for="dk2"><span class="dkv">2&ndash;4</span><span class="dks">Years</span></label></div>
+          <div><input type="radio" name="dk" id="dk5" value="5+ years"><label for="dk5"><span class="dkv">5+</span><span class="dks">Years</span></label></div>
+        </div><span class="emsg" id="edk">Select your experience</span>
+      </div>
+      <div class="gerr" id="gerr" role="alert"></div>
+      <button class="btn" id="sb" type="submit">SUBMIT APPLICATION</button>
+    </form></div>`;
+  $('#li2').addEventListener('click', () => openLogin());
+  fmtPhone($('#rm'));
+  $('#af').addEventListener('submit', e => { e.preventDefault(); submitApply(); });
+}
+
+function bad(id, eid){ const f = $('#'+id); if (f) f.classList.add('bad'); const e = $('#'+eid); if (e) e.classList.add('show'); }
+function submitApply(){
+  document.querySelectorAll('.emsg,.gerr').forEach(e => e.classList.remove('show'));
+  document.querySelectorAll('.bad').forEach(e => e.classList.remove('bad'));
+  let ok = true;
+  if (!$('#rn').value.trim()) { bad('rn','en'); ok = false; }
+  if ($('#rm').value.replace(/\D/g,'').length < 10) { bad('rmw','em'); ok = false; }
+  if (!/.+@.+\..+/.test($('#re').value.trim())) { bad('re','ee'); ok = false; }
+  if (!$('#ra').value.trim()) { bad('ra','ea'); ok = false; }
+  if (!$('#rr').value.trim()) { bad('rr','er'); ok = false; }
+  if (!document.querySelector('input[name="dk"]:checked')) { $('#edk').classList.add('show'); ok = false; }
+  if (!ok) { const f = document.querySelector('.emsg.show'); if (f) f.scrollIntoView({block:'center',behavior:'smooth'}); return; }
+  const name = $('#rn').value.trim(), mobile = $('#rm').value.trim();
+  const btn = $('#sb'); btn.disabled = true; btn.textContent = 'SENDING...';
+  const payload = {status:'Pending', name, mobile, email:$('#re').value.trim(), address:$('#ra').value.trim(),
+    referral:$('#rr').value.trim(),
+    office:'Orange County', // data value for the Consul sheet; not shown anywhere in the UI
+    inputDate:new Date().toISOString().replace('T',' ').slice(0,19),
+    notes:'D2D Experience: ' + document.querySelector('input[name="dk"]:checked').value + ' | Via recruit form'};
+  const finish = () => applied(name, mobile);
+  if (DEMO) { PEOPLE[mobile.replace(/\D/g,'')] = {name, status:'Pending', squad:'', leader:''}; setTimeout(finish, 600); return; }
+  fetch(APPS_SCRIPT_URL, {method:'POST', body:JSON.stringify(payload)})
+    .then(r => r.json().catch(() => ({result:'success'})))
+    .then(d => { if (d.result === 'error') throw new Error(d.message); finish(); })
+    .catch(e => { const g = $('#gerr'); g.textContent = 'Could not send: ' + e.message + '. Check your connection and try again.'; g.classList.add('show'); btn.disabled = false; btn.textContent = 'SUBMIT APPLICATION'; });
+}
+function applied(name, mobile){
+  $('#view').innerHTML = `<div class="up msg">
+    <div class="eyebrow">Application received</div>
+    <h1>YOU'RE IN<br>THE <em>SYSTEM.</em></h1>
+    <p>Welcome, <b style="color:var(--ink)">${esc(first(name))}</b>. Your info is with the RunX team. Your recruiter will reach out with next steps.</p>
+    <p>Watch for emails from Sunrun over the next 24 hours, and check your spam folder.</p>
+    <button class="btn" id="seej">SEE MY JOURNEY</button>
+  </div>`;
+  window.scrollTo(0,0);
+  $('#seej').addEventListener('click', () => openLogin(mobile));
+}
+
+function messageView(h){ $('#view').innerHTML = `<div class="up msg">${h}</div>`; window.scrollTo(0,0); }
+
+async function enter(d, remember){
+  let p;
+  try { p = await lookup(d); if (p && !DEMO) await loadLessons(); } catch(e){ return {error:'We could not reach the server. Check your connection and try again.'}; }
+  if (!p) return {error:'We cannot find that number. Check the digits, or text ' + ADMIN + '.'};
+  current = d; ME = p; setTop('in'); setChip(d);
+  if (remember) store.set(d);
+  if (p.status === 'NO' || p.status === 'Quit') {
+    messageView(`<h1>THANK<br>YOU.</h1><p>Thank you for your interest in Sunrun. Please text if you have any questions.</p>
+      <div class="callout"><div class="k">Text</div>${tel()}</div>`);
+  } else if (p.empStatus === 'Termed' || p.empStatus === 'Transferred' || (p.combine && (p.combine.status === 'Termed' || p.combine.status === 'Transferred'))) {
+    messageView(`<div class="eyebrow">Important</div><h1>ACTION<br><em>NEEDED.</em></h1>
+      <p>Your employment status at Sunrun is at risk. Please contact Sales Support to find out what task needs to be completed for reinstatement.</p>
+      <div class="callout"><div class="k">Sales Support Desk</div><a class="tel" href="tel:+18888407180">(888) 840-7180</a></div>`);
+  } else {
+    journey(p, d);
+  }
+  return {ok:true};
+}
+
+function journey(p, d, again){
+  const S = p.done || {}, L = local(d), c = p.combine;
+  const hired = !!p.repId;   // Sunrun issues the ID at hire; it appears on the rep's Onboarding row
+  const missed = !!(c && c.status === 'Missed The Draft'), drafted = !!(c && c.status === 'Drafted');
+  const done = {
+    app: p.status !== 'Pending' && p.status !== 'YES',
+    squad: !!p.squad,
+    emails: !!(L.emails || S.i9 || S.bg || hired),
+    i9: !!(L.i9 || S.i9 || hired),
+    bg: !!(S.bg || hired),
+    hired: hired,
+    chat: !!S.chat,
+    training: false,
+    combine: drafted,
+    draft: false
+  };
+  const ids = missed ? ['training'] : (hired ? POST : PRE);
+  const cur = ids.find(id => !done[id] && !ADMIN_BOX[id] && !PINNED[id]);
+  const D = defs(p, S, L, cur);
+  const order = ids.filter(id => done[id]).concat(ids.filter(id => !done[id]));
+  const boxes = order.map(id => {
+    const state = done[id] ? 'done' : id === cur ? 'current' : PINNED[id] ? 'pinned' : 'future';
+    const label = state === 'done' ? D[id].sum
+      : state === 'current' ? (id === 'app' ? 'You are here' : 'Up next')
+      : state === 'pinned' ? 'Always open'
+      : (ADMIN_BOX[id] ? 'We handle this' : 'Coming up');
+    const open = state === 'current' || state === 'pinned';
+    return `<li class="box ${state} ${open ? 'open' : ''}" id="b-${id}">
+      <span class="dot">${state === 'done' ? CHECK : ''}</span>
+      <div class="card"><button class="hd" aria-expanded="${open}" aria-controls="pn-${id}">
+        <span class="t"><span class="n">${D[id].t}</span><span class="s">${esc(label)}</span></span>${CHEV}</button>
+        <div class="pn" id="pn-${id}">${D[id].body}</div></div></li>`;
+  }).join('');
+  const curIdx = order.indexOf(cur);
+  $('#view').innerHTML = `<div class="${again ? '' : 'up'}">
+    <div class="hi"><div class="eyebrow">Your journey</div>
+      <h1>HI, <em>${esc(first(p.name)).toUpperCase()}.</em></h1>
+      ${cur ? `<button class="go" id="go">Up next: ${esc(D[cur].t)} ${DOWN}</button>` : ''}</div>
+    <ol class="stack">${boxes}</ol></div>`;
+  document.querySelectorAll('.box .hd').forEach(b => b.addEventListener('click', () => {
+    const li = b.closest('.box'); b.setAttribute('aria-expanded', li.classList.toggle('open'));
+  }));
+  document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
+    const a = b.dataset.act;
+    if (a === 'open-training') return trainingView(p, d);
+    if (a === 'emails' || a === 'i9') setLocal(d, a, true);
+    else if (a === 'un-emails') setLocal(d, 'emails', false);
+    else if (a === 'un-i9') setLocal(d, 'i9', false);
+    journey(p, d, true);
+  }));
+  const jump = () => { const el = $('#b-' + cur + ' .card'); if (el) el.scrollIntoView({block:'start', behavior:'smooth'}); };
+  if ($('#go')) $('#go').addEventListener('click', jump);
+  if (again === 'back') { const t = $('#b-training .card'); if (t) t.scrollIntoView({block:'start'}); return; }
+  if (!again) window.scrollTo(0,0);
+  if (curIdx > 0) setTimeout(jump, again ? 80 : 650); // done boxes fade above; land on the next one
+}
+
+// ===== Sales Training: curriculum and lessons =====
+// Production: a "Lessons" tab (Section, Order, Title, Status, Content) read the same way as the rest of the sheet. Lessons with no content show "Coming soon".
+const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const LH = {};
+LH[slug("Let's Get Started")] = `
+  <h3>Welcome to Sunrun</h3>
+  <p>Welcome to Sunrun. Before learning scripts, systems, or strategy, it's important to understand what solar actually is, how it works, and what your role is as a representative.</p>
+  <h3>What solar is (at its core)</h3>
+  <p>At its core, solar is about energy independence.</p>
+  <p>Instead of a homeowner being fully reliant on the utility grid, we help them transition to a Home Energy System. When solar panels and batteries are added to a home, the homeowner can produce, store, and use their own energy.</p>
+  <p>This gives them the ability to control when and how they use power, while reducing their exposure to volatile rate plans, aggressive utility increases, and long-term dependence on the grid.</p>
+  <h3>How energy is measured: kilowatt-hours (kWh)</h3>
+  <p>All solar systems are designed around one core measurement: the kilowatt-hour, or kWh.</p>
+  <p>A kilowatt-hour is simply a unit of measurement for energy. It tells us:</p>
+  <ul><li>How much energy a home uses</li><li>How much energy a solar system produces</li></ul>
+  <p>If you understand kWh, you understand the foundation of solar. Everything from system size to battery storage is built around this number.</p>
+  <h3>How we design a solar system</h3>
+  <p>To take care of customers the right way, we design systems based on real data, not estimates.</p>
+  <p>We collect the homeowner's last 12 months of utility usage to see exactly how many kilowatt-hours their home consumes over the course of a year.</p>
+  <p>Using that information, we design a system that:</p>
+  <ul><li>Produces enough energy to match the home's annual usage</li><li>Includes sufficient battery storage to power the home when solar is not producing, such as at night</li><li>Minimizes or eliminates the need to pull power from the grid</li></ul>
+  <h3>Your role as a Sunrun sales representative</h3>
+  <p>Your primary responsibility as a sales representative is clarity.</p>
+  <p>You are educating homeowners, setting accurate expectations, and helping them understand how their energy works and how solar fits into their life.</p>
+  <p>When done correctly, solar becomes a long-term protection strategy for the customer, and your role becomes one of trust, not pressure.</p>
+  <h3>The Sunrun process: from set to install</h3>
+  <p>Every successful project follows a clear process.</p>
+  <ol>
+    <li><b>The set.</b> This is where interest is created and the appointment is scheduled.</li>
+    <li><b>The sit.</b> This is the consultation, where you gather usage data, assess the home, educate the customer, and present a system design.</li>
+    <li><b>The close.</b> This is where the homeowner commits to moving forward with the proposed system and financing.</li>
+    <li><b>The project phase.</b> After the agreement is signed, Sunrun handles design finalization, permitting, utility coordination, and scheduling.</li>
+    <li><b>Install.</b> The system is installed, activated, and the homeowner begins producing their own energy.</li>
+  </ol>
+  <p>Each step builds on the previous one, and success depends on executing each stage correctly.</p>
+  <h3>What this course will teach you</h3>
+  <p>The rest of this course is designed to help you succeed at every step of that process.</p>
+  <p>You will learn:</p>
+  <ul><li>How to set strong, high-quality appointments</li><li>What technical knowledge you need to communicate clearly with homeowners</li></ul>
+  <p>By the end of this course, you should have a clear understanding of solar, your role in the process, and how to communicate both with confidence and integrity.</p>`;
+// Starter lesson: only facts already confirmed. Expand with the full Terros walkthrough.
+LH[slug('How to Use Terros')] = `
+  <h3>What Terros is</h3>
+  <p>Terros is the sales app we use. Your 90-day Combine starts the moment you create your first account in it.</p>
+  <h3>Your first account</h3>
+  <p>To create an account you need:</p>
+  <ol><li>The homeowner's <b>phone number</b> and <b>email address</b>.</li>
+  <li>Their <b>utility bill</b>.</li>
+  <li>A <b>credit pre-screen</b>, run inside Terros.</li></ol>
+  <p>Once the account exists, your Combine countdown begins.</p>
+  <a class="ext" href="${TERROS}" target="_blank" rel="noopener">Get Terros on the App Store</a>`;
+const CURR = [
+  ['Start here', ["Let's Get Started", 'How to Use Terros', 'Welcome to the Team!']],
+  ['Prospecting', ['Prospecting Intro','Roof Types','Main Panel','Types of Meters','Area Strategy']],
+  ['Fresh vs. Add On Systems', ['Fresh Systems','Add On Systems','Prospecting True Ups']],
+  ['Door Approach: Intro', ['Intro','Using Links for Credibility','Smokescreens','Intro Transition to the Meter']],
+  ['Door Approach: Problem', ['Overview','Infrastructure Problem','Supply Problem','Demand Problem','Problem Selling']],
+  ['Door Approach: Solution', ['Introduce Solution and Transition']],
+  ['Door Approach: Pull the Bill', ['Partner Portal Transition','Explanation of How to Pull Bill']],
+  ['Door Approach: Kill the Bill', ['Create Value through Killing the Bill']],
+  ['Door Approach: Setting an Appt.', ['A-Z How to Set an Appt.','Lead vs. A+ Set','Setter vs. Closer Responsibilities Post Set','How to Use Time Tree']],
+  ['Solar Products', ['Traditional Solar Products','Sunrun Products (Home Energy Systems)','Sunrun Products (PPA vs. Flex PPA)']],
+  ['Solar Education', ['NEM 1.0 vs. 2.0 vs. 3.0','System Review','Utility Companies']],
+  ['Sunrun vs. Dealers or Installers', ['All Relevant Parties in a Project',"Sunrun's Competitive Advantage"]]
+];
+let SECS, READY;
+function buildCurr(){
+  SECS = CURR.map(([n, ts]) => ({n, ls: ts.map(t => ({id: slug(t), t, ready: !!LH[slug(t)]}))}));
+  READY = SECS.flatMap(s => s.ls.filter(l => l.ready).map(l => ({...l, sec: s.n})));
+}
+buildCurr();
+// Lessons tab -> app. Light markup in the Content cell: blank line = paragraph, "## " subheading, "- " bullet, "! " highlighted note, [text](https://link) button.
+function lessonHtml(txt){
+  const inl = t => esc(t).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, a, u) => '<a class="ext" href="' + u + '" target="_blank" rel="noopener">' + a + '</a>');
+  return String(txt || '').replace(/\r/g, '').split(/\n\s*\n/).map(b => {
+    const ls = b.split('\n').map(x => x.trim()).filter(Boolean);
+    if (!ls.length) return '';
+    if (ls.every(x => /^- /.test(x))) return '<ul>' + ls.map(x => '<li>' + inl(x.slice(2)) + '</li>').join('') + '</ul>';
+    return ls.map(x => /^## /.test(x) ? '<h3>' + inl(x.slice(3)) + '</h3>' : /^! /.test(x) ? '<div class="warn">' + inl(x.slice(2)) + '</div>' : '<p>' + inl(x) + '</p>').join('');
+  }).join('');
+}
+async function loadLessons(){
+  if (DEMO) return;
+  try {
+    const r = await fetch(APPS_SCRIPT_URL + '?action=lessons');
+    const rows = ((await r.json()).lessons || []).filter(x => x.title && x.section);
+    if (!rows.length) return;                       // empty tab: keep the built-in curriculum
+    const secs = [], by = {};
+    rows.forEach(x => { (by[x.section] = by[x.section] || (secs.push(x.section), [])).push(x); });
+    CURR.length = 0;
+    secs.forEach(n => { by[n].sort((a, b) => a.order - b.order); CURR.push([n, by[n].map(x => x.title)]); });
+    Object.keys(LH).forEach(k => delete LH[k]);
+    rows.forEach(x => { if (x.status === 'ready' && x.content.trim()) LH[slug(x.title)] = lessonHtml(x.content); });
+    buildCurr();
+  } catch (e) { /* keep built-in curriculum */ }
+}
+const BACK = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
+
+function trainingView(p, d, openSec){
+  const L = local(d), n = READY.filter(l => L['l-' + l.id]).length;
+  openSec = openSec || SECS[0].n;
+  const secs = SECS.map(s => {
+    const ready = s.ls.filter(l => l.ready).length;
+    const rows = s.ls.map(l => l.ready
+      ? `<button class="les ${L['l-' + l.id] ? 'did' : ''}" data-les="${l.id}"><span class="ck">${L['l-' + l.id] ? CHECK : ''}</span><span class="lt">${esc(l.t)}</span>${CHEV.replace('class="chev"', 'class="chev" style="transform:rotate(-90deg)"')}</button>`
+      : `<div class="les soon"><span class="lt">${esc(l.t)}</span><span class="tg">Coming soon</span></div>`).join('');
+    return `<section class="sec ${s.n === openSec ? 'open' : ''}" data-sec="${esc(s.n)}">
+      <button aria-expanded="${s.n === openSec}"><span class="sn">${esc(s.n)}<span class="sc">${ready ? ready + ' of ' + s.ls.length + ' ready' : 'Coming soon'}</span></span>${CHEV}</button>
+      <div class="ls">${rows}</div></section>`;
+  }).join('');
+  $('#view').innerHTML = `<div class="up">
+    <button class="back" id="bk">${BACK} My journey</button>
+    <div class="eyebrow">Training</div>
+    <h1>SALES<br><em>TRAINING.</em></h1>
+    <p class="lede">Start with the first two lessons. The rest of the curriculum opens as each lesson is ready.</p>
+    <div class="prog" style="margin-top:20px"><div class="row" style="display:flex;justify-content:space-between;align-items:baseline;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:700"><span>Lessons done</span><b style="font-family:var(--fd);font-size:30px;letter-spacing:1px;color:var(--ink);font-weight:400">${n} of ${READY.length}</b></div>
+      <div class="track"><i class="${n >= READY.length ? 'full' : ''}" style="width:${Math.round(n / READY.length * 100)}%"></i></div></div>
+    <div class="secs">${secs}</div></div>`;
+  window.scrollTo(0, 0);
+  $('#bk').addEventListener('click', () => journey(p, d, 'back'));
+  document.querySelectorAll('.sec > button').forEach(b => b.addEventListener('click', () => {
+    const sec = b.parentElement; b.setAttribute('aria-expanded', sec.classList.toggle('open'));
+  }));
+  document.querySelectorAll('[data-les]').forEach(b => b.addEventListener('click', () => lessonView(p, d, b.dataset.les)));
+}
+
+function lessonView(p, d, id){
+  const i = READY.findIndex(l => l.id === id), l = READY[i], L = local(d), did = !!L['l-' + id];
+  const prev = READY[i - 1], next = READY[i + 1];
+  $('#view').innerHTML = `<div class="up">
+    <button class="back" id="bk">${BACK} Sales Training</button>
+    <div class="eyebrow">${esc(l.sec)}</div>
+    <h1 class="ltitle">${esc(l.t)}</h1>
+    <div class="lesson">${LH[id]}</div>
+    <button class="btn ${did ? 'ghost' : ''}" id="done">${did ? 'COMPLETED. TAP TO UNDO' : 'MARK COMPLETE'}</button>
+    <div class="pager"><button class="btn ghost" id="pv" ${prev ? '' : 'disabled'}>PREVIOUS</button><button class="btn ghost" id="nx" ${next ? '' : 'disabled'}>NEXT</button></div></div>`;
+  window.scrollTo(0, 0);
+  $('#bk').addEventListener('click', () => trainingView(p, d, l.sec));
+  $('#done').addEventListener('click', () => { setLocal(d, 'l-' + id, !did); lessonView(p, d, id); });
+  if (prev) $('#pv').addEventListener('click', () => lessonView(p, d, prev.id));
+  if (next) $('#nx').addEventListener('click', () => lessonView(p, d, next.id));
+}
+
+function signOut(){ store.set(null); applyView(); window.scrollTo(0,0); }
+
+// ===== Login sheet =====
+function openLogin(prefill){
+  $('#scrim').classList.add('show');
+  $('#le').classList.remove('show'); $('#lw').classList.remove('bad');
+  const lp = $('#lp'); lp.value = '';
+  if (prefill) { lp.value = prefill; lp.dispatchEvent(new Event('input')); }
+  setTimeout(() => lp.focus(), 60);
+}
+function closeLogin(){ $('#scrim').classList.remove('show'); }
+fmtPhone($('#lp'));
+$('#lx').addEventListener('click', closeLogin);
+$('#scrim').addEventListener('click', e => { if (e.target.id === 'scrim') closeLogin(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLogin(); });
+$('#lf').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = m => { $('#le').textContent = m; $('#le').classList.add('show'); $('#lw').classList.add('bad'); };
+  $('#le').classList.remove('show'); $('#lw').classList.remove('bad');
+  const d = $('#lp').value.replace(/\D/g,'').slice(-10);
+  if (d.length < 10) return err('Enter all 10 digits of your mobile number.');
+  const b = $('#lb'); b.disabled = true; b.textContent = 'LOOKING...';
+  const r = await enter(d, true);
+  b.disabled = false; b.textContent = 'SEE MY JOURNEY';
+  if (r.error) return err(r.error);
+  closeLogin();
+});
+
+// ===== Sample data bar =====
+document.getElementById('chips').innerHTML = CHIPS.map(([d,l]) => `<button class="chip" data-d="${d}">${l}</button>`).join('');
+document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { closeLogin(); enter(c.dataset.d, false); }));
+if (!DEMO) $('#demo').style.display = 'none';
+
+// ===== Start: returning visitors with a remembered number go straight to their journey =====
+applyView();
+const saved = store.get();
+if (saved) enter(saved, false).then(r => { if (r && r.error) store.set(null); });
+</script>
+</body>
+</html>
