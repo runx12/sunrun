@@ -284,7 +284,9 @@ button.les:hover{background:rgba(170,221,221,.07)}
 // DEMO = true: sample people, and Submit does not post anywhere. Set false on your own domain to use the real sheet.
 const DEMO = false;
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzc5CTIURuhD13VuQxx2k9OVUtZ8EeYifcYMppcGzM2-TMP2_7UP76AFL-OqOuu6K0JtA/exec';
-const ADMIN = '(562) 561-2688', ADMIN_TEL = '+15625612688';
+const ADMIN = '(562) 561-2688', ADMIN_TEL = '+15625612688';        // pre-hire help
+const ADMIN2 = '(562) 537-1559', ADMIN2_TEL = '+15625371559';      // help with each step after hire
+const LIC_TEL = '+13853523662', LIC_PHONE = '(385) 352-3662', LIC_EMAIL = 'saleslicensing@sunrun.com';
 
 // ===== Sample people (shape the Apps Script lookup should return when DEMO is false) =====
 // status: Pending | YES | Offer Sent | NO | Quit.  repId: Rep ID on the Onboarding row (its presence means hired).  leader, squad: Onboarding tab.  done: i9, bg, chat step ticks (set by admin).
@@ -319,6 +321,7 @@ const CHEV = '<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></sv
 const DOWN = '<svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
 const prettyPhone = v => { const x = String(v).replace(/\D/g,'').slice(-10); return x.length===10 ? `(${x.slice(0,3)}) ${x.slice(3,6)}-${x.slice(6)}` : v; };
 const tel = () => `<a class="tel" href="tel:${ADMIN_TEL}">${ADMIN}</a>`;
+const tel2 = () => `<a class="tel" href="tel:${ADMIN2_TEL}">${ADMIN2}</a>`;
 const store = {
   get(){ try { return localStorage.getItem('rx_phone'); } catch(e){ return null; } },
   set(v){ try { v ? localStorage.setItem('rx_phone', v) : localStorage.removeItem('rx_phone'); } catch(e){} }
@@ -351,7 +354,7 @@ async function lookup(d){
 // ===== Journey model =====
 // Order is fixed. Done boxes float to the top and fade. The first box that is not done, not admin-run and not pinned is "up next".
 const PRE  = ['app','squad','emails','i9','bg','hired'];
-const POST = ['app','squad','emails','i9','bg','hired','chat','training','combine','draft'];
+const POST = ['app','squad','emails','i9','bg','hired','chat','recheck','his','training','combine','draft'];
 const ADMIN_BOX = {squad:1, chat:1};   // admin does these; they never take the "up next" spot
 const PINNED = {training:1};           // opens at hire, never closes, never fades
 
@@ -410,8 +413,19 @@ function defs(p, S, L, cur){
       <p>Keep this number handy. Training, the Combine and your tools are now open below.</p>`},
     chat: {t:'Google Chat access', sum:'Added to Google Chat', body:`
       <p>Google Chat is where leaders and reps talk every day. Sign in with the <b>same Sunrun login you use for Okta</b>.</p>
-      <p>Your admin adds you to your spaces. If you don't see them, text ${ADMIN}.</p>
+      <p>Your admin adds you to your spaces. If you don't see them, text ${ADMIN2}.</p>
       <a class="ext" href="https://chat.google.com" target="_blank" rel="noopener">Open Google Chat</a>`},
+    recheck: {t:'Recheck', sum: 'Recheck complete', body:`
+      <p>You will need to <b>prove your identity again</b> through a third party, Recheck.</p>
+      <p>Find the link in the email you received from Sunrun and follow it. This is a reminder so it doesn't slip.</p>
+      <p>Questions? Text your administrator:</p>${tel2()}
+      ${cur === 'recheck' ? btn('recheck', "I'VE COMPLETED RECHECK") : undo('un-recheck', L.recheck)}`},
+    his: {t:'HIS License', sum:'HIS License started', body:`
+      <p>You will receive <b>an email and an envelope in the mail</b> with instructions for applying for your HIS License. Please follow those instructions.</p>
+      <p>Questions? Email or call Sales Licensing:</p>
+      <a class="tel" style="font-size:24px;letter-spacing:1px;overflow-wrap:anywhere;margin-bottom:6px" href="mailto:${LIC_EMAIL}">${LIC_EMAIL}</a>
+      <a class="tel" style="font-size:32px" href="tel:${LIC_TEL}">${LIC_PHONE}</a>
+      ${cur === 'his' ? btn('his', "I'VE APPLIED FOR MY HIS LICENSE") : undo('un-his', L.his)}`},
     training: {t:'Training', sum:'Training', body:`
       <div class="sub" style="margin-top:4px">Sunrun Training</div>
       <p>Your required courses. Log in to Okta, then open the <b>RunX Learning</b> app.</p>
@@ -593,6 +607,8 @@ function journey(p, d, again){
     bg: !!(S.bg || hired),
     hired: hired,
     chat: !!S.chat,
+    recheck: !!L.recheck,
+    his: !!L.his,
     training: false,
     combine: drafted,
     draft: false
@@ -626,9 +642,8 @@ function journey(p, d, again){
   document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
     const a = b.dataset.act;
     if (a === 'open-training') return trainingView(p, d);
-    if (a === 'emails' || a === 'i9') setLocal(d, a, true);
-    else if (a === 'un-emails') setLocal(d, 'emails', false);
-    else if (a === 'un-i9') setLocal(d, 'i9', false);
+    if (a === 'emails' || a === 'i9' || a === 'recheck' || a === 'his') setLocal(d, a, true);
+    else if (a.indexOf('un-') === 0) setLocal(d, a.slice(3), false);
     journey(p, d, true);
   }));
   const jump = () => { const el = $('#b-' + cur + ' .card'); if (el) el.scrollIntoView({block:'start', behavior:'smooth'}); };
