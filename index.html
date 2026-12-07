@@ -715,6 +715,79 @@ body.light-mode #training-calendar{--tc-accent:#0F7A6B;}
 .cd-sum-l{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#6AA3FF;margin-top:6px;}
 .cd-sum-s{font-size:12px;color:var(--text-muted);margin-top:2px;}
 #cd-body{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:20px;padding:18px 36px 30px;align-items:start;}
+/* ── Rep Journey ── */
+.jr-scroll{flex:1;min-height:0;overflow:auto;padding:28px 16px 90px;-webkit-overflow-scrolling:touch;}
+.jr-wrap{max-width:720px;margin:0 auto;}
+.jr-eyebrow{font:700 11px/1 Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:var(--cyan-light);margin-bottom:10px;}
+.jr-name{font-family:'Barlow Condensed','Anton',Impact,'Arial Narrow',sans-serif;font-weight:700;font-size:clamp(38px,9vw,56px);line-height:1;letter-spacing:.5px;text-transform:uppercase;color:var(--off-white);margin:0 0 14px;}
+.jr-meta{font:600 13px/1.4 Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:.5px;color:var(--text-muted);margin:-4px 0 16px;}
+.jr-input{width:100%;box-sizing:border-box;height:52px;padding:0 16px;font-size:16px;font-family:Helvetica Neue,Helvetica,Arial,sans-serif;color:var(--off-white);background:var(--card-bg);border:1px solid var(--border);border-radius:8px;outline:none;-webkit-appearance:none;appearance:none;}
+.jr-input:focus{border-color:var(--cyan-light);}
+.jr-hint{padding:22px 4px;font-size:14px;color:var(--text-muted);}
+.jr-count{margin:18px 2px 8px;font:700 11px/1 Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);}
+.jr-lead-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.jr-lead{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--off-white);font:600 13px Helvetica Neue,Helvetica,Arial,sans-serif;cursor:pointer;}
+.jr-lead b{color:var(--cyan-light);margin-left:4px;}
+.jr-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;padding:10px 14px;margin-bottom:8px;text-align:left;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;color:var(--off-white);cursor:pointer;font-family:inherit;}
+.jr-row:active,.jr-row:hover{background:var(--row-hover);}
+.jr-row-main{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.jr-row-name{font-size:16px;font-weight:700;}
+.jr-row-meta{font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.jr-chip{flex:none;max-width:48%;font:700 11px/1.25 Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:var(--cyan-light);text-align:right;}
+.jr-back{background:none;border:0;color:var(--cyan-light);font:700 12px Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;padding:10px 0;margin-bottom:6px;min-height:44px;cursor:pointer;}
+.jr-phases{display:flex;gap:6px;margin:6px 0 16px;}
+.jr-ph{flex:1;text-align:center;padding:8px 2px;font:700 10px/1 Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:1.2px;text-transform:uppercase;border-radius:4px;border:1px solid var(--border);color:var(--text-muted);}
+.jr-ph.done{background:rgba(45,196,142,.18);border-color:rgba(45,196,142,.5);color:#2DC48E;}
+.jr-ph.current{background:var(--cyan-light);border-color:var(--cyan-light);color:#000;}
+.jr-ph.missed{border-color:rgba(239,100,100,.5);color:#EF6464;}
+.jr-next{display:block;margin:2px 0 22px;font:700 13px/1.3 Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--cyan-light);text-decoration:none;padding:6px 0;}
+.jr-next.done{color:#2DC48E;}
+.jr-tl{position:relative;}
+.jr-tl:before{content:'';position:absolute;left:15px;top:14px;bottom:14px;width:2px;background:var(--border);}
+.jr-step{position:relative;display:flex;gap:14px;margin-bottom:10px;}
+.jr-dot{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;background:var(--near-black);border:2px solid var(--border);color:#000;z-index:1;margin-top:12px;}
+.jr-step.done .jr-dot{background:#2DC48E;border-color:#2DC48E;}
+.jr-step.current .jr-dot{border-color:var(--cyan-light);box-shadow:0 0 0 5px rgba(170,221,221,.18);}
+.jr-step.current .jr-dot i{width:12px;height:12px;border-radius:50%;background:var(--cyan-light);display:block;}
+.jr-step.missed .jr-dot{background:rgba(239,100,100,.2);border-color:#EF6464;color:#EF6464;}
+.jr-step.passive .jr-dot{border-style:dashed;}
+.jr-card{flex:1;min-width:0;border:1px solid var(--border);border-radius:8px;background:var(--card-bg);overflow:hidden;}
+.jr-step.current .jr-card{border-color:var(--cyan-light);}
+.jr-card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;min-height:56px;box-sizing:border-box;cursor:default;}
+.jr-card-h[onclick]{cursor:pointer;}
+.jr-st-t{font-size:17px;font-weight:700;color:var(--off-white);line-height:1.2;}
+.jr-step.done .jr-st-t,.jr-step.todo .jr-st-t,.jr-step.passive .jr-st-t{color:var(--text-muted);}
+.jr-st-s{font:600 11px/1.3 Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:1.6px;text-transform:uppercase;margin-top:4px;color:var(--text-muted);}
+.jr-step.done .jr-st-s{color:#2DC48E;}
+.jr-step.current .jr-st-s{color:var(--cyan-light);}
+.jr-step.missed .jr-st-s{color:#EF6464;}
+.jr-chev{font-size:14px;color:var(--text-muted);transition:transform .15s;}
+.jr-card.open .jr-chev{transform:rotate(180deg);}
+.jr-card-b{display:none;padding:2px 14px 16px;}
+.jr-card.open .jr-card-b{display:block;}
+.jr-days{display:flex;align-items:flex-end;gap:12px;margin:4px 0 14px;}
+.jr-days b{font-family:'Barlow Condensed','Anton',Impact,sans-serif;font-size:64px;line-height:.9;color:var(--cyan-light);}
+.jr-days span{font:700 11px/1.4 Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:2px;color:var(--text-muted);padding-bottom:4px;}
+.jr-m{margin-bottom:16px;}
+.jr-m-top{display:flex;justify-content:space-between;align-items:baseline;}
+.jr-m-l{font-size:15px;font-weight:700;}
+.jr-m-v{font-family:'Barlow Condensed','Anton',Impact,sans-serif;font-size:26px;font-weight:700;letter-spacing:.5px;}
+.jr-bar{height:8px;background:rgba(255,255,255,.14);border-radius:1px;overflow:hidden;margin:6px 0;}
+.jr-bar i{display:block;height:100%;background:var(--cyan-light);}
+.jr-bar i.hit{background:#2DC48E;}
+.jr-m-n{font-size:13px;color:var(--text-muted);}
+.jr-tp-top{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;font:700 11px Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:2px;color:var(--text-muted);}
+.jr-tp-top b{font-family:'Barlow Condensed','Anton',Impact,sans-serif;font-size:26px;color:var(--off-white);letter-spacing:.5px;}
+.jr-sec{border:1px solid var(--border);border-radius:6px;margin-top:10px;}
+.jr-sec summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:0 12px;cursor:pointer;font-size:15px;font-weight:700;list-style:none;}
+.jr-sec summary::-webkit-details-marker{display:none;}
+.jr-sec summary em{font:700 10px Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:1.4px;font-style:normal;color:var(--text-muted);white-space:nowrap;}
+.jr-les{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 12px;border-top:1px solid var(--border);font-size:14px;}
+.jr-les-c{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#000;}
+.jr-les.done .jr-les-c{background:#2DC48E;border-color:#2DC48E;}
+.jr-les.soon{color:var(--text-muted);}
+.jr-les em{margin-left:auto;font-size:11px;font-style:normal;letter-spacing:1px;text-transform:uppercase;}
+
 .cd-card{border:1px solid rgba(59,130,246,0.28);border-radius:10px;overflow:hidden;background:rgba(255,255,255,0.02);}
 .cd-card header{background:#1E4FA3;color:#fff;padding:12px 16px 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;}
 .cd-sq{font-size:17px;font-weight:700;}
@@ -2043,6 +2116,7 @@ body.light-mode #panel-onboard-employee .dash-chip.active, body.light-mode /* Le
   <div class="xii-mob-tab" data-tab="roster" onclick="xiiMobSwitch('roster',this)">Roster</div>
   <div class="xii-mob-tab" data-tab="onboard-employee" onclick="xiiMobSwitch('onboard-employee',this)">Onboard</div>
   <div class="xii-mob-tab" data-tab="combine" onclick="xiiMobSwitch('combine',this)">Combine</div>
+  <div class="xii-mob-tab" data-tab="journey" onclick="xiiMobSwitch('journey',this)">Rep Journey</div>
   <div class="xii-mob-tab" data-tab="data" onclick="xiiMobSwitch('data',this)">Data</div>
   <div class="xii-mob-tab xii-mob-tab-bug" onclick="xiiReportBug()">⚑ Report a Bug</div>
 </div>
@@ -2058,6 +2132,7 @@ body.light-mode #panel-onboard-employee .dash-chip.active, body.light-mode /* Le
   <div class="tab" onclick="switchTab('roster',this)">Roster</div>
   <div class="tab" onclick="switchTab('onboard-employee',this)">Onboard</div>
   <div class="tab" onclick="switchTab('combine',this)">Combine</div>
+  <div class="tab" onclick="switchTab('journey',this)">Journey</div>
   <div class="tab" onclick="switchTab('productivity',this)">Productivity</div>
   <div class="tab" onclick="switchTab('assists',this)">Assists</div>
 </div>
@@ -3570,6 +3645,7 @@ function switchTab(id, el){
   else if(id==='rankings') renderRankings();
   else if(id==='data') renderDataTab();
   else if(id==='combine') renderCombineTab();
+  else if(id==='journey') renderJourney();
   else if(id==='assists') renderAssistsTab();
 
   updateFooter();
@@ -6248,6 +6324,262 @@ function closeOfficeReport() { document.getElementById('office-report-modal').st
 document.addEventListener('keydown', function(e) {
   if (e.key === 'Escape') { var m = document.getElementById('office-report-modal'); if (m && m.style.display !== 'none') closeOfficeReport(); }
 });
+
+// ── REP JOURNEY (search a rep → onboarding, training, combine and draft on one timeline) ──
+// Sources: Onboarding (ob_employees), Lessons + Training Progress tabs, In Combine (COMBINE2_EMPLOYEES), Roster (leader/squad fallback).
+// Phone numbers are used for searching only and are never written to the page.
+var JR_LESSONS = [];      // [{section, order, title, ready, id}]   from tab "Lessons" (content column is not kept)
+var JR_TP = [];           // [{ts, mobile, id, event, item, value}]   from tab "Training Progress"
+var JR_REPS = [];         // merged rep records, rebuilt by jrBuild()
+var JR_SEL = -1;          // index into JR_REPS of the rep being shown
+var JR_COMBINE_GOALS = { sra: 12, cap: 7, ic: 5, ic2: 10 };   // 5 IC = 1 trip ticket, 10 IC = 2
+var JR_HIS_LABEL = 'HIS';  // title for the Training Progress step "his" (shown after Recheck)
+
+function jrEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function jrDigits(s) { var d = String(s || '').replace(/\D/g, ''); return d.length > 10 ? d.slice(-10) : d; }
+function jrNorm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+function jrLessonId(title) { return 'l-' + String(title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+function jrTs(v) {                         // sheet timestamp (serial number or "12/6/2026 14:09:15") → ms
+  if (v == null || v === '') return 0;
+  var t = String(v).trim(), m;
+  if (typeof v === 'number' || /^\d{5}(\.\d+)?$/.test(t)) return Date.UTC(1899, 11, 30) + parseFloat(v) * 86400000;
+  if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/.exec(t))) return Date.UTC(+m[3], +m[1] - 1, +m[2], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+  var d = Date.parse(t); return isNaN(d) ? 0 : d;
+}
+function jrFmtDate(v) {
+  var iso = (typeof orIso === 'function') ? orIso(v) : '';
+  if (!iso) return '';
+  var p = iso.split('-'), M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return M[+p[1] - 1] + ' ' + (+p[2]) + ', ' + p[0];
+}
+
+function jrBuild() {
+  var byId = {}, byMob = {}, byName = {}, reps = [];
+  var mk = function(o) { o.tp = {}; reps.push(o); return o; };
+  var index = function(r) {
+    if (r.id) byId[r.id] = r;
+    if (r.mob && r.mob.length >= 7) byMob[r.mob] = r;
+    if (r.nname && !byName[r.nname]) byName[r.nname] = r;
+  };
+  var roster = {}; ROSTER_EMPLOYEES.forEach(function(e) { roster[String(e.id)] = e; });
+
+  ob_employees.forEach(function(e) {
+    var id = String(e.repId || '').trim();
+    if (!/^\d+$/.test(id)) id = '';
+    var r = mk({ id: id, mob: jrDigits(e.mobile), name: String(e.name || '').trim(), nname: jrNorm(e.name), leader: String(e.leader || '').trim(),
+                 squad: String(e.squad || '').trim(), office: e.office || '', ob: e, ic: null });
+    index(r);
+  });
+  COMBINE2_EMPLOYEES.forEach(function(c) {
+    var r = byId[String(c.id)] || (byName[jrNorm(c.name)] && !byName[jrNorm(c.name)].ic ? byName[jrNorm(c.name)] : null);
+    if (!r) { r = mk({ id: String(c.id), mob: '', name: String(c.name || '').trim(), nname: jrNorm(c.name), leader: '', squad: '', office: c.office || '', ob: null, ic: null }); }
+    if (!r.id) r.id = String(c.id);
+    r.ic = c; if (!r.name) { r.name = String(c.name || '').trim(); r.nname = jrNorm(c.name); }
+    index(r);
+  });
+  JR_TP.forEach(function(t) {
+    var r = (t.id && byId[t.id]) || (t.mobile && byMob[t.mobile]);
+    if (!r) {
+      if (!t.id) return;
+      r = mk({ id: t.id, mob: t.mobile || '', name: '', nname: '', leader: '', squad: '', office: '', ob: null, ic: null }); index(r);
+    }
+    if (!r.id && t.id) { r.id = t.id; byId[t.id] = r; }
+    if (!r.mob && t.mobile) { r.mob = t.mobile; byMob[t.mobile] = r; }
+    var k = t.event + '|' + t.item, cur = r.tp[k];
+    if (!cur || t.ts >= cur.ts) r.tp[k] = { ts: t.ts, done: /^(done|true|yes|1|complete|completed)$/i.test(t.value) };
+  });
+  reps.forEach(function(r) {                         // fill gaps from the Roster
+    var ro = r.id ? roster[r.id] : null;
+    if (ro) {
+      if (!r.name) { r.name = String(ro.name || '').trim(); r.nname = jrNorm(r.name); }
+      if (!r.leader) r.leader = String(ro.leader || '').trim();
+      if (!r.squad) r.squad = String(ro.squad || '').trim();
+      if (!r.office) r.office = ro.office || '';
+    }
+    if (!r.name) r.name = 'Rep ' + (r.id || '');
+    r._steps = null;
+  });
+  reps.sort(function(a, b) { return a.name.localeCompare(b.name); });
+  JR_REPS = reps;
+}
+
+function jrLessonsDone(r) {
+  var ready = JR_LESSONS.filter(function(l) { return l.ready; });
+  var done = ready.filter(function(l) { var x = r.tp['lesson|' + l.id]; return x && x.done; });
+  return { done: done.length, total: ready.length };
+}
+
+function jrSteps(r) {
+  if (r._steps) return r._steps;
+  var ob = r.ob, ic = r.ic, S = [];
+  var add = function(k, phase, title, done, sub, body, extra) { var o = { k: k, phase: phase, t: title, done: !!done, sub: sub, body: body || '' }; for (var x in (extra || {})) o[x] = extra[x]; S.push(o); return o; };
+  var tpDone = function(k) { var x = r.tp[k]; return !!(x && x.done); };
+  var tpStep = Object.keys(r.tp).some(function(k) { return k.indexOf('step|') === 0; });
+
+  if (ob) {
+    var st = String(ob.status || '').trim().toUpperCase();
+    var approved = /^(YES|OFFER SENT|HIRED)$/.test(st);
+    var hired = st === 'HIRED' || !!String(ob.startDate || '').trim() || !!r.ic;
+    add('app', 'Onboarding', 'Application received', approved, approved ? 'APPLICATION APPROVED' : (st ? 'STATUS: ' + st : 'IN REVIEW'),
+        approved ? 'The application was approved.' : 'Waiting on a decision. Current status: ' + (st || 'none') + '.');
+    var sq = [ob.squad ? 'SQUAD: ' + ob.squad : '', ob.leader ? 'LEADER: ' + ob.leader : ''].filter(Boolean).join(' · ');
+    add('squad', 'Onboarding', 'Squad & leader', !!(ob.squad || ob.leader), sq || 'NOT ASSIGNED YET', '');
+    add('email', 'Onboarding', 'Check your email', !!(ob.infoCall || ob.i9 || ob.bgClear), ob.infoCall || ob.i9 || ob.bgClear ? 'EMAILS FOUND' : 'WAITING ON REP', 'After approval the rep checks their email for onboarding instructions.');
+    add('i9', 'Onboarding', 'Complete your I-9', !!ob.i9, ob.i9 ? 'MARKED DONE' : 'NOT DONE YET', 'Employment eligibility form.');
+    add('bg', 'Onboarding', 'Background check', !!ob.bgClear, ob.bgClear ? 'BACKGROUND CHECK CLEARED' : 'NOT CLEARED YET', '');
+    add('hired', 'Onboarding', 'You’re hired', hired, hired ? 'HIRED' + (ob.startDate ? ' · ' + jrFmtDate(ob.startDate) : '') : 'NOT YET', '');
+    add('chat', 'Onboarding', 'Google Chat access', !!ob.pronto, ob.pronto ? 'ACCESS GRANTED' : 'WE HANDLE THIS', 'Set up by the team. Nothing for the rep to do.', { passive: true });
+  }
+  if (ob || tpStep) {
+    var rc = tpDone('step|recheck'), hs = tpDone('step|his');
+    add('recheck', 'Onboarding', 'Recheck', rc, rc ? 'COMPLETED' : 'IDENTITY RECHECK', 'The rep proves their identity again through a third party.');
+    add('his', 'Onboarding', JR_HIS_LABEL, hs, hs ? 'COMPLETED' : 'NOT DONE YET', '');
+  }
+  var L = jrLessonsDone(r), allDone = L.total > 0 && L.done >= L.total;
+  add('training', 'Training', 'Sales Training', allDone, L.done + ' OF ' + L.total + ' LESSONS DONE', '', { lessons: L });
+
+  if (ic) {
+    var met = ic.totalSRA >= JR_COMBINE_GOALS.sra && ic.totalCAP >= JR_COMBINE_GOALS.cap;
+    var drafted = /^drafted$/i.test(ic.combineStatus || '') || /^made/i.test(ic.status || '') || !!ic.draftDate;
+    var termed = /termed/i.test(ic.status || '');
+    var inCombine = /^in combine$/i.test(ic.status || '');
+    var cs = add('combine', 'Combine', 'The Combine', met || drafted, met || drafted ? 'GOALS MET' : termed ? 'TERMED' : inCombine ? ic.daysLeft + ' DAYS LEFT' : 'ENDED · ' + String(ic.status || '').toUpperCase(), '', { ic: ic });
+    if (!(met || drafted) && (termed || !inCombine)) cs.missed = true;
+    var dr = add('draft', 'Draft', 'The Draft', drafted,
+        drafted ? 'DRAFTED' + (ic.draftDate ? ' · ' + jrFmtDate(ic.draftDate) : '') : (/missed/i.test(ic.status || '') ? 'MISSED THE DRAFT' : termed ? 'TERMED' : 'COMING UP'), '', { ic: ic });
+    if (!drafted && (/missed/i.test(ic.status || '') || termed)) dr.missed = true;
+  } else {
+    add('combine', 'Combine', 'The Combine', false, 'COMING UP', 'Starts after training.');
+    add('draft', 'Draft', 'The Draft', false, 'COMING UP', '');
+  }
+  // A rep already in Combine is past onboarding and training: unfinished steps there never block "up next"
+  if (ic) S.forEach(function(s) { if (!s.done && (s.phase === 'Onboarding' || s.phase === 'Training')) s.passive = true; });
+  var cur = null;
+  S.forEach(function(s) {
+    if (s.done) s.state = 'done';
+    else if (s.missed) s.state = 'missed';
+    else if (s.passive) s.state = 'passive';
+    else if (!cur) { cur = s; s.state = 'current'; }
+    else s.state = 'todo';
+  });
+  r._steps = S; r._cur = cur;
+  return S;
+}
+
+function jrChip(r) {                                   // short "where are they" label for the search list
+  var S = jrSteps(r), cur = r._cur;
+  if (!cur) { var d = S[S.length - 1]; return d.missed ? 'Missed the draft' : 'Drafted'; }
+  if (cur.k === 'training') return 'Training · ' + cur.lessons.done + '/' + cur.lessons.total;
+  if (cur.k === 'combine') return 'Combine' + (r.ic && /^in combine$/i.test(r.ic.status || '') ? ' · ' + r.ic.daysLeft + ' days left' : '');
+  if (cur.k === 'draft') return 'Draft';
+  return 'Onboarding · ' + (cur.k === 'app' ? cur.sub.replace(/^STATUS: /, 'Status: ') : cur.t);
+}
+
+function jrSearch() {
+  var q = (document.getElementById('jr-q').value || '').trim(), out = document.getElementById('jr-results');
+  if (!q) { out.innerHTML = '<div class="jr-hint">Type a rep’s name, a phone number, or a leader’s name.</div>'; return; }
+  var nq = jrNorm(q), words = nq.split(' ').filter(Boolean), digits = q.replace(/\D/g, ''), isPhone = digits.length >= 4 && digits.length >= q.replace(/[\s()+\-.]/g, '').length - 0;
+  var hit = [], leaders = {};
+  JR_REPS.forEach(function(r, i) {
+    var okName = words.every(function(w) { return r.nname.indexOf(w) >= 0; });
+    var okLead = r.leader && words.every(function(w) { return jrNorm(r.leader).indexOf(w) >= 0; });
+    var okPhone = isPhone && r.mob && r.mob.indexOf(digits) >= 0;
+    if (okLead) { var lk = r.leader; leaders[lk] = (leaders[lk] || 0) + 1; }
+    if (okName || okLead || okPhone) hit.push(i);
+  });
+  var html = '';
+  var lk = Object.keys(leaders);
+  if (lk.length) html += '<div class="jr-lead-row">' + lk.slice(0, 6).map(function(n) { return '<button type="button" class="jr-lead" data-leader="' + jrEsc(n) + '" onclick="jrPickLeader(this)">' + jrEsc(n) + ' <b>' + leaders[n] + '</b></button>'; }).join('') + '</div>';
+  if (!hit.length) { out.innerHTML = html + '<div class="jr-hint">No reps found for “' + jrEsc(q) + '”.</div>'; return; }
+  html += '<div class="jr-count">' + hit.length + ' rep' + (hit.length === 1 ? '' : 's') + (hit.length > 60 ? ' · showing 60, type more to narrow' : '') + '</div>';
+  html += hit.slice(0, 60).map(function(i) {
+    var r = JR_REPS[i], meta = [r.leader ? 'Leader: ' + r.leader : '', r.squad, shortOffice(r.office)].filter(Boolean).join(' · ');
+    return '<button type="button" class="jr-row" onclick="jrOpen(' + i + ')"><span class="jr-row-main"><span class="jr-row-name">' + jrEsc(r.name) + '</span><span class="jr-row-meta">' + jrEsc(meta) + '</span></span><span class="jr-chip">' + jrEsc(jrChip(r)) + '</span></button>';
+  }).join('');
+  out.innerHTML = html;
+}
+function jrPickLeader(el) { var n = el.getAttribute('data-leader'); document.getElementById('jr-q').value = n; jrSearch(); }
+
+function jrBar(label, val, goal, note, extra) {
+  var pct = goal > 0 ? Math.min(100, Math.round(val / goal * 100)) : 0, hit = goal > 0 && val >= goal;
+  return '<div class="jr-m"><div class="jr-m-top"><span class="jr-m-l">' + label + '</span><span class="jr-m-v">' + val + ' / ' + goal + '</span></div><div class="jr-bar"><i class="' + (hit ? 'hit' : '') + '" style="width:' + pct + '%"></i></div><div class="jr-m-n">' + note + (extra ? ' · ' + extra : '') + '</div></div>';
+}
+
+function jrBody(s, r) {
+  if (s.k === 'training') {
+    var L = s.lessons, secs = [], map = {};
+    JR_LESSONS.forEach(function(l) { if (!map[l.section]) { map[l.section] = { name: l.section, items: [] }; secs.push(map[l.section]); } map[l.section].items.push(l); });
+    var openSet = false, h = '<div class="jr-tp-top"><span>LESSONS DONE</span><b>' + L.done + ' OF ' + L.total + '</b></div><div class="jr-bar"><i class="' + (L.total && L.done >= L.total ? 'hit' : '') + '" style="width:' + (L.total ? Math.round(L.done / L.total * 100) : 0) + '%"></i></div>';
+    secs.forEach(function(sec) {
+      var ready = sec.items.filter(function(l) { return l.ready; }), done = ready.filter(function(l) { var x = r.tp['lesson|' + l.id]; return x && x.done; }).length;
+      var open = !openSet && ready.length > 0 && done < ready.length; if (open) openSet = true;
+      h += '<details class="jr-sec"' + (open ? ' open' : '') + '><summary><span>' + jrEsc(sec.name) + '</span><em>' + (ready.length ? done + ' OF ' + ready.length + ' DONE' : 'COMING SOON') + '</em></summary>';
+      sec.items.forEach(function(l) {
+        var x = r.tp['lesson|' + l.id], d = !!(x && x.done);
+        h += '<div class="jr-les' + (d ? ' done' : '') + (l.ready ? '' : ' soon') + '"><span class="jr-les-c">' + (d ? '✓' : '') + '</span><span>' + jrEsc(l.title) + '</span>' + (l.ready ? '' : '<em>Coming soon</em>') + '</div>';
+      });
+      h += '</details>';
+    });
+    return h;
+  }
+  if (s.k === 'combine' && s.ic) {
+    var c = s.ic, ic = c.totalIC, tickets = ic >= JR_COMBINE_GOALS.ic2 ? 2 : ic >= JR_COMBINE_GOALS.ic ? 1 : 0, icGoal = ic >= JR_COMBINE_GOALS.ic ? JR_COMBINE_GOALS.ic2 : JR_COMBINE_GOALS.ic;
+    var days = /^in combine$/i.test(c.status || '') ? '<div class="jr-days"><b>' + c.daysLeft + '</b><span>DAYS LEFT<br>IN COMBINE</span></div>' : '<div class="jr-days"><span>' + jrEsc(String(c.status || '').toUpperCase()) + '</span></div>';
+    return days
+      + jrBar('SRA', c.totalSRA, JR_COMBINE_GOALS.sra, 'Sunrun approved sales, within 90 days')
+      + jrBar('CAP', c.totalCAP, JR_COMBINE_GOALS.cap, 'Customer approved proposals, within 90 days')
+      + jrBar('IC', ic, icGoal, 'Installs complete, before the trip date', tickets + (tickets === 1 ? ' ticket' : ' tickets') + ' earned');
+  }
+  if (s.k === 'draft' && s.ic) {
+    return '<div class="jr-m-n">Status: ' + jrEsc(s.ic.status || '') + (s.ic.draftDate ? ' · Drafted ' + jrEsc(jrFmtDate(s.ic.draftDate)) : '') + '</div>';
+  }
+  return s.body ? '<div class="jr-m-n" style="font-size:14px">' + jrEsc(s.body) + '</div>' : '';
+}
+
+function jrOpen(i) {
+  JR_SEL = i;
+  var r = JR_REPS[i], S = jrSteps(r), cur = r._cur;
+  var phases = ['Onboarding', 'Training', 'Combine', 'Draft'];
+  var pst = phases.map(function(p) {
+    var xs = S.filter(function(s) { return s.phase === p; });
+    if (!xs.length) return { p: p, st: 'todo' };
+    if (xs.some(function(s) { return s.state === 'current'; })) return { p: p, st: 'current' };
+    if (xs.every(function(s) { return s.state === 'done' || (s.state === 'passive' && (s.k === 'chat' || (r.ic && (p === 'Onboarding' || p === 'Training')))); })) return { p: p, st: 'done' };
+    if (xs.some(function(s) { return s.state === 'missed'; })) return { p: p, st: 'missed' };
+    return { p: p, st: 'todo' };
+  });
+  var meta = [r.leader ? 'Leader: ' + r.leader : '', r.squad, shortOffice(r.office)].filter(Boolean).join(' · ');
+  var h = '<button type="button" class="jr-back" onclick="jrBack()">‹ Search</button>'
+    + '<div class="jr-eyebrow">Rep journey</div><h2 class="jr-name">' + jrEsc(r.name) + '</h2>'
+    + (meta ? '<div class="jr-meta">' + jrEsc(meta) + '</div>' : '')
+    + '<div class="jr-phases">' + pst.map(function(x) { return '<span class="jr-ph ' + x.st + '">' + x.p + '</span>'; }).join('') + '</div>'
+    + (cur ? '<a class="jr-next" href="#" onclick="jrJump(event)">Up next: ' + jrEsc(cur.t) + ' ↓</a>' : '<div class="jr-next done">Journey complete</div>')
+    + '<div class="jr-tl">';
+  S.forEach(function(s) {
+    var body = jrBody(s, r), open = s.state === 'current' && body;
+    h += '<div class="jr-step ' + s.state + '" ' + (s.state === 'current' ? 'id="jr-cur"' : '') + '><div class="jr-dot">' + (s.state === 'done' ? '✓' : s.state === 'missed' ? '✕' : s.state === 'current' ? '<i></i>' : '') + '</div>'
+      + '<div class="jr-card' + (open ? ' open' : '') + '"><div class="jr-card-h"' + (body ? ' onclick="this.parentNode.classList.toggle(\'open\')"' : '') + '><div><div class="jr-st-t">' + jrEsc(s.t) + '</div><div class="jr-st-s">' + jrEsc(s.sub) + '</div></div>' + (body ? '<span class="jr-chev">⌵</span>' : '') + '</div>'
+      + (body ? '<div class="jr-card-b">' + body + '</div>' : '') + '</div></div>';
+  });
+  h += '</div>';
+  document.getElementById('jr-search-view').style.display = 'none';
+  var rv = document.getElementById('jr-rep-view'); rv.innerHTML = h; rv.style.display = 'block';
+  var sc = document.getElementById('jr-scroll'); if (sc) sc.scrollTop = 0;
+}
+function jrBack() {
+  document.getElementById('jr-rep-view').style.display = 'none';
+  document.getElementById('jr-search-view').style.display = 'block';
+  jrSearch();
+}
+function jrJump(e) { e.preventDefault(); var el = document.getElementById('jr-cur'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+function renderJourney() {
+  try { if (typeof _whEnsureFonts === 'function') _whEnsureFonts(); } catch (e) {}
+  jrBuild();
+  JR_SEL = -1;
+  document.getElementById('jr-rep-view').style.display = 'none';
+  document.getElementById('jr-search-view').style.display = 'block';
+  jrSearch();
+}
 
 // ── POD SNAPSHOT ─────────────────────────────────────────────────────────────
 let _podSnapMode = 'wtd';
@@ -9137,6 +9469,28 @@ async function fetchSheetsData(opts) {
     }).filter(function(x) { return x.name; });
   } catch(e) { PROMOTIONS = []; /* tab missing: the report just says no promotion */ }
 
+  // ── Lessons + Training Progress (Rep Journey tab) ──
+  try {
+    await sleep(350);
+    var lsRes = await fetchWithTimeout(sheetsUrl('Lessons'), 15000);
+    if (!lsRes.ok) throw new Error('HTTP ' + lsRes.status);
+    JR_LESSONS = sheetsRowsToObjects((await lsRes.json()).values || []).map(function(r) {
+      var t = String(r['title'] || '').trim(); if (!t) return null;
+      return { section: String(r['section'] || '').trim(), order: parseFloat(r['order']) || 0, title: t,
+               ready: /^ready$/i.test(String(r['status'] || '').trim()), id: jrLessonId(t) };
+    }).filter(Boolean);
+  } catch(e) { errors.push('Lessons: ' + e.message); }
+  try {
+    await sleep(350);
+    var tpRes = await fetchWithTimeout(sheetsUrl('Training Progress'), 15000);
+    if (!tpRes.ok) throw new Error('HTTP ' + tpRes.status);
+    JR_TP = sheetsRowsToObjects((await tpRes.json()).values || []).map(function(r) {
+      var id = String(r['rep id'] || '').trim();
+      return { ts: jrTs(r['timestamp']), mobile: jrDigits(r['mobile']), id: /^\d+$/.test(id) ? id : '',
+               event: String(r['event'] || '').trim().toLowerCase(), item: String(r['item'] || '').trim(), value: String(r['value'] || '').trim() };
+    }).filter(function(x) { return x.item && (x.id || x.mobile); });
+  } catch(e) { errors.push('Training Progress: ' + e.message); }
+
   // ── New Hires ────────────────────────────────────────────────────────────────
   try {
     var nhRes = await fetchWithTimeout(sheetsUrl('New Hires'));
@@ -10394,6 +10748,25 @@ function renderProductivity() {
 
 
 <!-- ── IN COMBINE 2 TAB ── -->
+<div class="tab-panel" id="panel-journey">
+  <div class="jr-scroll" id="jr-scroll">
+    <div class="jr-wrap">
+      <div id="jr-search-view">
+        <div class="jr-eyebrow">Rep journey</div>
+        <h2 class="jr-name">Find a rep.</h2>
+        <input id="jr-q" class="jr-input" type="search" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+               placeholder="Name, phone number, or leader" oninput="jrSearch()">
+        <div id="jr-results"></div>
+      </div>
+      <div id="jr-rep-view" style="display:none"></div>
+    </div>
+  </div>
+  <div class="footer-bar">
+    <span class="footer-count">REP JOURNEY</span>
+    <span class="footer-brand">■ XII — BUILDING CULTURE FORWARD ■</span>
+  </div>
+</div>
+
 <div class="tab-panel" id="panel-combine">
 
   <!-- Controls: filter bar + SRA goals -->
