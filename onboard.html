@@ -730,13 +730,19 @@ buildCurr();
 // Lessons tab -> app. Light markup in the Content cell: blank line = paragraph, "## " subheading, "- " bullet, "! " highlighted note, [text](https://link) button.
 function lessonHtml(txt){
   const inl = t => esc(t).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, a, u) => '<a class="ext" href="' + u + '" target="_blank" rel="noopener">' + a + '</a>');
-  return String(txt || '').replace(/\r/g, '').split(/\n\s*\n/).map(b => {
-    const ls = b.split('\n').map(x => x.trim()).filter(Boolean);
-    if (!ls.length) return '';
-    if (ls.every(x => /^- /.test(x))) return '<ul>' + ls.map(x => '<li>' + inl(x.slice(2)) + '</li>').join('') + '</ul>';
-    const img = x => { const m = x.match(/^!\[([^\]]*)\]\(([^\s)]+)\)$/); if (!m || !/^(https?:\/\/[^\s]+|[\w][\w.\/%-]*)$/.test(m[2])) return ''; return '<figure class="lfig"><img src="' + esc(m[2]) + '" alt="' + esc(m[1]) + '" loading="lazy">' + (m[1] ? '<figcaption>' + esc(m[1]) + '</figcaption>' : '') + '</figure>'; };
-    return ls.map(x => img(x) || (/^## /.test(x) ? '<h3>' + inl(x.slice(3)) + '</h3>' : /^! /.test(x) ? '<div class="warn">' + inl(x.slice(2)) + '</div>' : '<p>' + inl(x) + '</p>')).join('');
-  }).join('');
+  const img = x => { const m = x.match(/^!\[([^\]]*)\]\(([^\s)]+)\)$/); if (!m || !/^(https?:\/\/[^\s]+|[\w][\w.\/%-]*)$/.test(m[2])) return ''; return '<figure class="lfig"><img src="' + esc(m[2]) + '" alt="' + esc(m[1]) + '" loading="lazy">' + (m[1] ? '<figcaption>' + esc(m[1]) + '</figcaption>' : '') + '</figure>'; };
+  let out = '', list = null;                       // list: 'ul' | 'ol' | null
+  const close = () => { if (list) { out += '</' + list + '>'; list = null; } };
+  String(txt || '').replace(/\r/g, '').split('\n').map(x => x.trim()).forEach(x => {
+    if (!x) { close(); return; }
+    let m;
+    if ((m = x.match(/^- (.*)$/))) { if (list !== 'ul') { close(); out += '<ul>'; list = 'ul'; } out += '<li>' + inl(m[1]) + '</li>'; return; }
+    if ((m = x.match(/^\d+\. (.*)$/))) { if (list !== 'ol') { close(); out += '<ol>'; list = 'ol'; } out += '<li>' + inl(m[1]) + '</li>'; return; }
+    close();
+    out += img(x) || (/^## /.test(x) ? '<h3>' + inl(x.slice(3)) + '</h3>' : /^! /.test(x) ? '<div class="warn">' + inl(x.slice(2)) + '</div>' : '<p>' + inl(x) + '</p>');
+  });
+  close();
+  return out;
 }
 async function loadLessons(){
   if (DEMO) return;
