@@ -268,6 +268,13 @@ button.les:hover{background:rgba(170,221,221,.07)}
 .lesson h3{font-family:var(--fd);font-weight:400;font-size:28px;letter-spacing:1px;color:var(--cy);margin:28px 0 8px;line-height:1}
 .lesson h3:first-child{margin-top:0}
 .lesson p{margin-bottom:12px}
+.ctwrap{margin-top:22px}
+.ctg{margin-bottom:26px}
+.ct{border:1px solid var(--line);background:var(--card);padding:16px;margin-top:10px}
+.ct .cn{font-weight:700;font-size:16px;margin-bottom:4px}
+.ct .cd{font-size:14px;color:var(--muted);line-height:1.45;margin-bottom:6px}
+.ctl{display:block;font-family:var(--fd);font-size:30px;letter-spacing:1.5px;color:var(--cy);text-decoration:none;line-height:1.15;padding:6px 0;min-height:44px}
+.ctl.em{font-family:inherit;font-size:17px;letter-spacing:0;font-weight:600;overflow-wrap:anywhere;padding:12px 0}
 .lfig{margin:16px 0}
 .lfig img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#111}
 .lfig figcaption{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.4}
@@ -368,9 +375,9 @@ async function lookup(d){
 // ===== Journey model =====
 // Order is fixed. Done boxes float to the top and fade. The first box that is not done, not admin-run and not pinned is "up next".
 const PRE  = ['app','squad','emails','i9','bg','hired'];
-const POST = ['app','squad','emails','i9','bg','hired','chat','recheck','his','training','combine','draft'];
+const POST = ['app','squad','emails','i9','bg','hired','chat','recheck','his','training','contacts','combine','draft'];
 const ADMIN_BOX = {squad:1, chat:1};   // admin does these; they never take the "up next" spot
-const PINNED = {training:1};           // opens at hire, never closes, never fades
+const PINNED = {training:1, contacts:1};           // opens at hire, never closes, never fades
 
 function metric(label, now, goal, note){
   const pct = Math.min(100, Math.round(now / goal * 100));
@@ -448,6 +455,9 @@ function defs(p, S, L, cur){
       <div class="sub" style="margin-top:26px">Sales Training</div>
       <p>Lessons on prospecting, the door approach and solar products. They stay open to you at any time.</p>
       <button class="btn" data-act="open-training">OPEN SALES TRAINING</button>`},
+    contacts: {t:'Contacts', sum:'Contacts', body:`
+      <p>Who to call or email for payroll, licensing, IT and more. Always open to you.</p>
+      <button class="btn" data-act="open-contacts">OPEN CONTACTS</button>`},
     combine: {t:'The Combine', sum: drafted ? 'Combine complete' : 'In Combine',
       body: !c ? `
         <p>Your 90 days start when you <b>create your first account in Terros</b>, our sales app. You will need:</p>
@@ -589,7 +599,7 @@ function messageView(h){ $('#view').innerHTML = `<div class="up msg">${h}</div>`
 
 async function enter(d, remember){
   let p;
-  try { p = await lookup(d); if (p && !DEMO) await loadLessons(); } catch(e){ return {error:'We could not reach the server. Check your connection and try again.'}; }
+  try { p = await lookup(d); if (p && !DEMO) { await Promise.all([loadLessons(), loadContacts(p)]); } } catch(e){ return {error:'We could not reach the server. Check your connection and try again.'}; }
   if (!p) return {error:(d.indexOf('id:') === 0 ? 'We cannot find that Employee ID. Check the digits, or text ' : 'We cannot find that number. Check the digits, or text ') + ADMIN + '.'};
   const q = d;                                   // what the person typed: 10-digit phone or "id:<Rep ID>"
   if (p.repId) d = 'r' + p.repId;                // hired: local ticks follow the Rep ID, whichever way they sign in
@@ -624,10 +634,11 @@ function journey(p, d, again){
     recheck: !!L.recheck,
     his: !!L.his,
     training: false,
+    contacts: false,
     combine: drafted,
     draft: false
   };
-  const ids = missed ? ['training'] : (hired ? POST : PRE);
+  const ids = missed ? ['training','contacts'] : (hired ? POST : PRE);
   const cur = ids.find(id => !done[id] && !ADMIN_BOX[id] && !PINNED[id]);
   const D = defs(p, S, L, cur);
   const order = ids.filter(id => done[id]).concat(ids.filter(id => !done[id]));
@@ -656,6 +667,7 @@ function journey(p, d, again){
   document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
     const a = b.dataset.act;
     if (a === 'open-training') return trainingView(p, d);
+    if (a === 'open-contacts') return contactsView(p, d);
     if (a === 'emails' || a === 'i9' || a === 'recheck' || a === 'his') setLocal(d, a, true);
     else if (a.indexOf('un-') === 0) setLocal(d, a.slice(3), false);
     journey(p, d, true);
@@ -772,6 +784,45 @@ async function loadLessons(){
 }
 const BACK = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
 
+// Contacts: the sheet's "Contacts" tab wins when it has rows; otherwise this built-in list is shown.
+let CONTACTS = [
+  {cat:'Phone', name:'Sales Support Desk (SSD)', phone:'(888) 840-7180'},
+  {cat:'Phone', name:'Payroll', phone:'(805) 547-2600'},
+  {cat:'Phone', name:'Sales Licensing', phone:'(385) 352-3662'},
+  {cat:'Phone', name:'IT Tech Support', phone:'(434) 204-2424'},
+  {cat:'Phone', name:'Customer Support Line', phone:'(855) 478-6786'},
+  {cat:'Email', name:'Sales Licensing', email:'saleslicensing@sunrun.com'},
+  {cat:'Email', name:'Solar Commissions', email:'solarcommissions@sunrun.com'},
+  {cat:'Email', name:'Onboarding', email:'onboarding@sunrun.com'},
+  {cat:'Email', name:'HR Connect', email:'hrconnect@sunrun.com'}
+];
+async function loadContacts(p){
+  if (DEMO || !p || !p.repId) return;
+  try {
+    const r = await fetch(APPS_SCRIPT_URL + '?action=contacts&id=' + encodeURIComponent(p.repId));
+    const rows = ((await r.json()).contacts || []).filter(x => x.name);
+    if (rows.length) CONTACTS = rows;
+  } catch (e) { /* keep built-in list */ }
+}
+function contactsView(p, d){
+  const cats = [], by = {};
+  CONTACTS.forEach(c => { const k = c.cat || 'Contacts'; (by[k] = by[k] || (cats.push(k), [])).push(c); });
+  const dial = v => String(v).replace(/[^\d+]/g, '');
+  const html = cats.map(k => `<div class="ctg"><div class="sub">${esc(k)}</div>` + by[k].map(c => `
+    <div class="ct"><div class="cn">${esc(c.name)}</div>
+      ${c.desc ? `<div class="cd">${esc(c.desc)}</div>` : ''}
+      ${c.phone ? `<a class="ctl" href="tel:${dial(c.phone)}">${esc(c.phone)}</a>` : ''}
+      ${c.email ? `<a class="ctl em" href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}
+      ${c.hours ? `<div class="cd">${esc(c.hours)}</div>` : ''}</div>`).join('') + '</div>').join('');
+  $('#view').innerHTML = `<div class="up">
+    <button class="back" id="bk">${BACK} My journey</button>
+    <div class="eyebrow">Contacts</div>
+    <h1>WHO TO<br><em>CALL.</em></h1>
+    <p class="lede">Tap a number to call or an address to email.</p>
+    <div class="ctwrap">${html}</div></div>`;
+  window.scrollTo(0, 0);
+  $('#bk').addEventListener('click', () => journey(p, d, 'back'));
+}
 function trainingView(p, d, openSec){
   const L = local(d), n = READY.filter(l => L['l-' + l.id]).length;
   openSec = openSec || SECS[0].n;
@@ -788,7 +839,7 @@ function trainingView(p, d, openSec){
     <button class="back" id="bk">${BACK} My journey</button>
     <div class="eyebrow">Training</div>
     <h1>SALES<br><em>TRAINING.</em></h1>
-    <p class="lede">Start with the first two lessons. The rest of the curriculum opens as each lesson is ready.</p>
+    <p class="lede">Lessons open as each one is ready. Check back often.</p>
     <div class="prog" style="margin-top:20px"><div class="row" style="display:flex;justify-content:space-between;align-items:baseline;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:700"><span>Lessons done</span><b style="font-family:var(--fd);font-size:30px;letter-spacing:1px;color:var(--ink);font-weight:400">${n} of ${READY.length}</b></div>
       <div class="track"><i class="${n >= READY.length ? 'full' : ''}" style="width:${Math.round(n / READY.length * 100)}%"></i></div></div>
     <div class="secs">${secs}</div></div>`;
