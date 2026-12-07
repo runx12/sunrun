@@ -356,6 +356,12 @@ function logEvent(d, event, item, value){
   try { fetch(APPS_SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify({action:'progress', mobile:(ME && ME.mobile) || (/^\d{10}$/.test(d) ? d : ''), repId:(ME && ME.repId) || '', event, item, value})}); } catch (e) {}
 }
 function setLocal(d, k, on){ logEvent(d, k.indexOf('l-') === 0 ? 'lesson' : 'step', k, on ? 'done' : 'undone'); const o = local(d); if (on) o[k] = 1; else delete o[k]; try { localStorage.setItem('rx_l_' + d, JSON.stringify(o)); } catch(e){} }
+// Ticks saved in the Training Progress tab win over what this device remembers (for items the sheet knows about).
+function mergeTicks(d, ticks){
+  const o = local(d);
+  Object.keys(ticks).forEach(k => { if (ticks[k]) o[k] = 1; else delete o[k]; });
+  try { localStorage.setItem('rx_l_' + d, JSON.stringify(o)); } catch (e) {}
+}
 function fmtPhone(el){
   el.addEventListener('input', () => {
     let v = el.value.replace(/\D/g,'').slice(0,10);
@@ -605,6 +611,7 @@ async function enter(d, remember){
   if (p.repId) d = 'r' + p.repId;                // hired: local ticks follow the Rep ID, whichever way they sign in
   else if (q.indexOf('id:') === 0) d = 'i' + q.slice(3);
   current = d; ME = p; setTop('in'); setChip(q);
+  if (p.ticks) mergeTicks(d, p.ticks);            // ticks follow the rep to a new phone
   if (remember) store.set(q);
   if (p.status === 'NO' || p.status === 'Quit') {
     messageView(`<h1>THANK<br>YOU.</h1><p>Thank you for your interest in Sunrun. Please text if you have any questions.</p>
