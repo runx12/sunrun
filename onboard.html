@@ -257,6 +257,9 @@ button.les:hover{background:rgba(170,221,221,.07)}
 .lesson h3{font-family:var(--fd);font-weight:400;font-size:28px;letter-spacing:1px;color:var(--cy);margin:28px 0 8px;line-height:1}
 .lesson h3:first-child{margin-top:0}
 .lesson p{margin-bottom:12px}
+.lfig{margin:16px 0}
+.lfig img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#111}
+.lfig figcaption{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.4}
 .lesson ul,.lesson ol{padding-left:22px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
 .lesson li::marker{color:var(--cy);font-weight:700}
 .pager{display:flex;gap:10px;margin-top:12px}
@@ -731,7 +734,8 @@ function lessonHtml(txt){
     const ls = b.split('\n').map(x => x.trim()).filter(Boolean);
     if (!ls.length) return '';
     if (ls.every(x => /^- /.test(x))) return '<ul>' + ls.map(x => '<li>' + inl(x.slice(2)) + '</li>').join('') + '</ul>';
-    return ls.map(x => /^## /.test(x) ? '<h3>' + inl(x.slice(3)) + '</h3>' : /^! /.test(x) ? '<div class="warn">' + inl(x.slice(2)) + '</div>' : '<p>' + inl(x) + '</p>').join('');
+    const img = x => { const m = x.match(/^!\[([^\]]*)\]\(([^\s)]+)\)$/); if (!m || !/^(https?:\/\/[^\s]+|[\w][\w.\/%-]*)$/.test(m[2])) return ''; return '<figure class="lfig"><img src="' + esc(m[2]) + '" alt="' + esc(m[1]) + '" loading="lazy">' + (m[1] ? '<figcaption>' + esc(m[1]) + '</figcaption>' : '') + '</figure>'; };
+    return ls.map(x => img(x) || (/^## /.test(x) ? '<h3>' + inl(x.slice(3)) + '</h3>' : /^! /.test(x) ? '<div class="warn">' + inl(x.slice(2)) + '</div>' : '<p>' + inl(x) + '</p>')).join('');
   }).join('');
 }
 async function loadLessons(){
