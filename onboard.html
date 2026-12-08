@@ -301,6 +301,7 @@ button.les:hover{background:rgba(170,221,221,.07)}
 .ct .cd{font-size:14px;color:var(--muted);line-height:1.45;margin-bottom:6px}
 .ctl{display:block;font-family:var(--fd);font-size:30px;letter-spacing:1.5px;color:var(--cy);text-decoration:none;line-height:1.15;padding:6px 0;min-height:44px}
 .ctl.em{font-family:inherit;font-size:17px;letter-spacing:0;font-weight:600;overflow-wrap:anywhere;padding:12px 0}
+.lesson strong{color:var(--ink);font-weight:700}
 .lfig{margin:16px 0}
 .lfig img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#111}
 .lfig figcaption{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.4}
@@ -826,7 +827,7 @@ function buildCurr(){
 buildCurr();
 // Lessons tab -> app. Light markup in the Content cell: blank line = paragraph, "## " subheading, "- " bullet, "! " highlighted note, [text](https://link) button.
 function lessonHtml(txt){
-  const inl = t => esc(t).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, a, u) => '<a class="ext" href="' + u + '" target="_blank" rel="noopener">' + a + '</a>');
+  const inl = t => esc(t).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, a, u) => '<a class="ext" href="' + u + '" target="_blank" rel="noopener">' + a + '</a>');
   const img = x => { const m = x.match(/^!\[([^\]]*)\]\(([^\s)]+)\)$/); if (!m || !/^(https?:\/\/[^\s]+|[\w][\w.\/%-]*)$/.test(m[2])) return ''; return '<figure class="lfig"><img src="' + esc(m[2]) + '" alt="' + esc(m[1]) + '" loading="lazy">' + (m[1] ? '<figcaption>' + esc(m[1]) + '</figcaption>' : '') + '</figure>'; };
   let out = '', list = null;                       // list: 'ul' | 'ol' | null
   const close = () => { if (list) { out += '</' + list + '>'; list = null; } };
