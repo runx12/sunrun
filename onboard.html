@@ -8,6 +8,14 @@
 <meta name="theme-color" content="#050505">
 <title>RunX Onboarding App</title>
 <meta name="description" content="Original Region · RunX × Sunrun. Apply, log in and follow your onboarding journey.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<meta name="theme-color" content="#050505">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RunX">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RunX Original">
 <meta property="og:title" content="RunX Onboarding App">
@@ -301,8 +309,18 @@ button.les:hover{background:rgba(170,221,221,.07)}
 .icat.open .icb{display:block}
 .ii{padding:16px 0;border-top:1px solid var(--line)}
 .ii h3{font-size:15px;font-weight:700;margin-bottom:8px}
+.ii ul,.ii ol{margin:0 0 12px;padding-left:20px}
+.ii li{margin-bottom:6px}
+.ii li::marker{color:var(--cy)}
 .ii em,.lesson em{font-style:italic}
 .hb strong{color:var(--ink);font-weight:700}
+.a2hs{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;background:#111;border:1px solid var(--cy);padding:14px 46px 14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+.a2hs b{display:block;font-size:15px;margin-bottom:4px}
+.a2hs p{font-size:14px;color:var(--muted);line-height:1.45;margin:0}
+.a2hs p svg{width:15px;height:15px;vertical-align:-2px;stroke:var(--cy);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.a2hs .btn{margin-top:10px;font-size:18px;padding:8px 14px;width:auto;min-height:44px}
+.a2hs .x{position:absolute;top:2px;right:2px;width:44px;height:44px;background:none;border:0;color:var(--muted);font-size:24px;cursor:pointer}
+body.has-a2hs main{padding-bottom:170px}
 .ctwrap{margin-top:22px}
 .ctg{margin-bottom:26px}
 .ct{border:1px solid var(--line);background:var(--card);padding:16px;margin-top:10px}
@@ -654,6 +672,7 @@ async function enter(d, remember){
   else if (q.indexOf('id:') === 0) d = 'i' + q.slice(3);
   current = d; ME = p; setTop('in'); setChip(q);
   if (p.ticks) mergeTicks(d, p.ticks);            // ticks follow the rep to a new phone
+  setTimeout(showA2hs, 1200);
   if (remember) store.set(q);
   if (p.status === 'NO' || p.status === 'Quit') {
     messageView(`<h1>THANK<br>YOU.</h1><p>Thank you for your interest in Sunrun. Please text if you have any questions.</p>
@@ -846,7 +865,7 @@ function buildCurr(){
 buildCurr();
 // Lessons tab -> app. Light markup in the Content cell: blank line = paragraph, "## " subheading, "- " bullet, "! " highlighted note, [text](https://link) button.
 function lessonHtml(txt){
-  const inl = t => esc(t).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*\w])\*([^\s*](?:[^*]*[^\s*])?)\*(?![*\w])/g, '$1<em>$2</em>').replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, a, u) => '<a class="ext" href="' + u + '" target="_blank" rel="noopener">' + a + '</a>');
+  const inl = t => esc(t).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*\w])\*([^\s*](?:[^*]*[^\s*])?)\*(?![*\w])/g, '$1<em>$2</em>').replace(/\[([^\]]+)\]\s*\(?(https?:\/\/[^\s)]+)\)?/g, (m, a, u) => '<a class="ext" href="' + u + '" target="_blank" rel="noopener">' + a + '</a>');
   const img = x => { const m = x.match(/^!\[([^\]]*)\]\(([^\s)]+)\)$/); if (!m || !/^(https?:\/\/[^\s]+|[\w][\w.\/%-]*)$/.test(m[2])) return ''; return '<figure class="lfig"><img src="' + esc(m[2]) + '" alt="' + esc(m[1]) + '" loading="lazy">' + (m[1] ? '<figcaption>' + esc(m[1]) + '</figcaption>' : '') + '</figure>'; };
   let out = '', list = null;                       // list: 'ul' | 'ol' | null
   const close = () => { if (list) { out += '</' + list + '>'; list = null; } };
@@ -991,7 +1010,29 @@ function lessonView(p, d, id){
   if (next) $('#nx').addEventListener('click', () => lessonView(p, d, next.id));
 }
 
-function signOut(){ store.set(null); applyView(); window.scrollTo(0,0); }
+// "Add to Home Screen" tip for signed-in reps on a phone (not already installed, not dismissed).
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (current) showA2hs(); });
+function hideA2hs(){ const el = document.getElementById('a2hs'); if (el) el.remove(); document.body.classList.remove('has-a2hs'); }
+function showA2hs(){
+  let off = false; try { off = localStorage.getItem('rx_a2hs') === '1'; } catch (e) {}
+  const ua = navigator.userAgent || '';
+  const standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  const ios = /iPhone|iPad|iPod/.test(ua), android = /Android/.test(ua);
+  if (off || standalone || !(ios || android) || document.getElementById('a2hs')) return;
+  const share = '<svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 11v9h14v-9"/></svg>';
+  const tip = ios ? `Tap ${share} <b style="display:inline;font-size:14px">Share</b>, then <b style="display:inline;font-size:14px">Add to Home Screen</b>. Open it from there and sign in once.`
+    : deferredInstall ? 'Keep your trainings, contacts and info one tap away.'
+    : 'Tap the <b style="display:inline;font-size:14px">&#8942;</b> menu, then <b style="display:inline;font-size:14px">Install app</b> or <b style="display:inline;font-size:14px">Add to Home screen</b>.';
+  const el = document.createElement('div');
+  el.id = 'a2hs'; el.className = 'a2hs';
+  el.innerHTML = `<button class="x" aria-label="Close">&times;</button><b>Add RunX to your Home Screen</b><p>${tip}</p>${deferredInstall ? '<button class="btn" id="a2hs-go">INSTALL</button>' : ''}`;
+  document.body.appendChild(el); document.body.classList.add('has-a2hs');
+  el.querySelector('.x').addEventListener('click', () => { try { localStorage.setItem('rx_a2hs', '1'); } catch (e) {} hideA2hs(); });
+  const go = el.querySelector('#a2hs-go');
+  if (go) go.addEventListener('click', async () => { try { deferredInstall.prompt(); await deferredInstall.userChoice; } catch (e) {} deferredInstall = null; hideA2hs(); });
+}
+function signOut(){ store.set(null); hideA2hs(); applyView(); window.scrollTo(0,0); }
 
 // ===== Login sheet =====
 let loginMode = 'm';   // 'm' = mobile number, 'i' = Employee ID
