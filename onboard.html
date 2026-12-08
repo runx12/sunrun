@@ -352,10 +352,11 @@ const PEOPLE = {
                  combine:{status:'Drafted',daysLeft:0,sra:13,cap:8,ic:5}},
   '5625550110': {name:'Jalen Moore',   status:'Offer Sent', leader:'Erik Oh', squad:'5M', repId:'599004', hired:'Jul 2, 2026', done:{i9:1,bg:1,chat:1}, training:{compliance:100,repBasic:100},
                  combine:{status:'Missed The Draft',daysLeft:0,sra:8,cap:4,ic:2}},
+  '5625550112': {name:'Marcus Hale',   status:'Offer Sent', leader:'Chase Hermansen', leaderPhone:'8015550163', squad:'Forge', repId:'599006', graduated:true},
   '5625550111': {name:'Sam Rivera',    status:'Offer Sent', leader:'Erik Oh', squad:'Synergy', repId:'599005', hired:'Sep 8, 2026', done:{i9:1,bg:1,chat:1},
                  combine:{status:'Termed',daysLeft:0,sra:2,cap:1,ic:0}}
 };
-const CHIPS = [['5625550101','Pending'],['5625550102','Approved'],['5625550105','Offer sent'],['5625550106','I-9 done'],['5625550107','Hired'],['5625550108','In Combine'],['5625550109','Drafted'],['5625550110','Missed draft'],['5625550111','Termed'],['5625550103','Not selected']];
+const CHIPS = [['5625550101','Pending'],['5625550102','Approved'],['5625550105','Offer sent'],['5625550106','I-9 done'],['5625550107','Hired'],['5625550108','In Combine'],['5625550109','Drafted'],['5625550110','Missed draft'],['5625550112','Graduated'],['5625550111','Termed'],['5625550103','Not selected']];
 const TERROS = 'https://apps.apple.com/us/app/terros/id6444381162';
 const OKTA = 'https://sunrun.okta.com/app/UserHome';
 
@@ -482,7 +483,7 @@ function defs(p, S, L, cur){
     training: {t:'Training', sum:'Training', body:`
       <div class="sub" style="margin-top:4px">Sunrun Training</div>
       <p>Your required courses. Log in to Okta, then open the <b>RunX Learning</b> app.</p>
-      ${T ? pctBar('Compliance', T.compliance) + pctBar('Rep Basic', T.repBasic) : '<p>Your progress shows here once your training starts.</p>'}
+      ${T ? pctBar('Compliance', T.compliance) + pctBar('Rep Basic', T.repBasic) : (p.graduated ? '' : '<p>Your progress shows here once your training starts.</p>')}
       <a class="ext" href="${OKTA}" target="_blank" rel="noopener">Open Okta</a>
       <div class="sub" style="margin-top:26px">Sales Training</div>
       <p>Lessons on prospecting, the door approach and solar products. They stay open to you at any time.</p>
@@ -726,7 +727,8 @@ function homeView(p, d, again){
   const setup = `<div class="hsec"><div class="hcard setup ${left ? 'open' : 'ok'}" id="h-setup">
       <button class="sh" aria-expanded="${left > 0}"><span><span class="n">Finish setting up</span><span class="s">${left ? left + (left === 1 ? ' step left' : ' steps left') : 'All set'}</span></span>${CHEV}</button>
       <div class="sp">${items}</div></div></div>`;
-  const combine = missed ? '' : `<div class="hsec" id="h-combine"><h2>THE COMBINE</h2><div class="hcard hb">
+  const grad = !!p.graduated;                  // only on the Roster: finished the Combine and onboarding
+  const combine = (missed || grad) ? '' : `<div class="hsec" id="h-combine"><h2>THE COMBINE</h2><div class="hcard hb">
       ${drafted ? D.draft.body + '<div class="sub">Your numbers</div>' : ''}${D.combine.body}</div></div>`;
   const who = (p.squad || p.leader) ? `<div class="who">${p.squad ? `Squad: <b>${esc(p.squad)}</b><br>` : ''}${p.leader ? `Leader: <b>${esc(p.leader)}</b>${p.leaderPhone ? ` &middot; <a href="tel:+1${String(p.leaderPhone).replace(/\D/g, '').slice(-10)}">${esc(prettyPhone(p.leaderPhone))}</a>` : ''}` : ''}</div>` : '';
   const y = again === true ? window.scrollY : 0;
@@ -734,10 +736,10 @@ function homeView(p, d, again){
     <div class="hi"><div class="eyebrow">Original Region</div>
       <h1>HI, <em>${esc(first(p.name)).toUpperCase()}.</em></h1>
       <div class="idchip">Sunrun ID <b>${esc(p.repId)}</b></div>${who}</div>
-    ${combine}${setup}
+    ${combine}${grad ? '' : setup}
     <div class="hsec" id="h-training"><h2>TRAINING</h2><div class="hcard hb">${D.training.body}</div></div>
     <div class="hsec" id="h-contacts"><h2>CONTACTS</h2><div class="hcard hb">${D.contacts.body}</div></div></div>`;
-  $('#h-setup .sh').addEventListener('click', e => { const el = $('#h-setup'); e.currentTarget.setAttribute('aria-expanded', el.classList.toggle('open')); });
+  if ($('#h-setup')) $('#h-setup .sh').addEventListener('click', e => { const el = $('#h-setup'); e.currentTarget.setAttribute('aria-expanded', el.classList.toggle('open')); });
   document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
     const a = b.dataset.act;
     if (a === 'open-training') return trainingView(p, d);
