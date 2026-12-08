@@ -1002,7 +1002,11 @@ if (!DEMO) $('#demo').style.display = 'none';
 // ===== Start: returning visitors with a remembered number go straight to their journey =====
 applyView();
 const saved = store.get();
-if (saved) enter(saved, false).then(r => { if (r && r.error) store.set(null); });
+// A link ending in ?login (for example the Log in button on the recruit form) opens the sign-in sheet right away.
+const wantsLogin = /[?&]login\b/.test(location.search);
+if (wantsLogin) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+if (saved) enter(saved, false).then(r => { if (r && r.error) { store.set(null); if (wantsLogin) openLogin(); } });
+else if (wantsLogin) openLogin();
 </script>
 </body>
 </html>
