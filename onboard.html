@@ -294,6 +294,15 @@ button.les:hover{background:rgba(170,221,221,.07)}
 .setup .si:last-child{border-bottom:0;padding-bottom:0}
 .setup .si h3{font-size:15px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px}
 .setup .si h3 svg{width:16px;height:16px;stroke:var(--cy);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.icat{border:1px solid var(--line);background:var(--card);margin-bottom:12px}
+.ich{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:0 16px;background:none;border:0;color:var(--ink);font:inherit;font-weight:700;font-size:17px;text-align:left;cursor:pointer}
+.icat.open .chev{transform:rotate(180deg)}
+.icb{display:none;padding:0 16px 8px}
+.icat.open .icb{display:block}
+.ii{padding:16px 0;border-top:1px solid var(--line)}
+.ii h3{font-size:15px;font-weight:700;margin-bottom:8px}
+.ii em,.lesson em{font-style:italic}
+.hb strong{color:var(--ink);font-weight:700}
 .ctwrap{margin-top:22px}
 .ctg{margin-bottom:26px}
 .ct{border:1px solid var(--line);background:var(--card);padding:16px;margin-top:10px}
@@ -359,6 +368,7 @@ const PEOPLE = {
 };
 const CHIPS = [['5625550101','Pending'],['5625550102','Approved'],['5625550105','Offer sent'],['5625550106','I-9 done'],['5625550107','Hired'],['5625550108','In Combine'],['5625550109','Drafted'],['5625550110','Missed draft'],['5625550112','Graduated'],['5625550111','Termed'],['5625550103','Not selected']];
 const TERROS = 'https://apps.apple.com/us/app/terros/id6444381162';
+const TERROS_ANDROID = 'https://play.google.com/store/apps/details?id=com.tantalim.mobile';
 const OKTA = 'https://sunrun.okta.com/app/UserHome';
 
 // ===== Helpers =====
@@ -408,10 +418,10 @@ async function lookup(d){
 
 // ===== Journey model =====
 // Order is fixed. Done boxes float to the top and fade. The first box that is not done, not admin-run and not pinned is "up next".
-const PRE  = ['app','squad','emails','i9','bg','hired'];
-const POST = ['app','squad','emails','i9','bg','hired','chat','recheck','his','training','contacts','combine','draft'];
+const PRE  = ['app','info','squad','emails','i9','bg','hired'];
+const POST = ['app','info','squad','emails','i9','bg','hired','chat','recheck','his','training','contacts','combine','draft'];
 const ADMIN_BOX = {squad:1, chat:1};   // admin does these; they never take the "up next" spot
-const PINNED = {training:1, contacts:1};           // opens at hire, never closes, never fades
+const PINNED = {training:1, contacts:1, info:1};           // opens at hire, never closes, never fades
 
 function metric(label, now, goal, note){
   const pct = Math.min(100, Math.round(now / goal * 100));
@@ -489,6 +499,9 @@ function defs(p, S, L, cur){
       <div class="sub" style="margin-top:26px">Sales Training</div>
       <p>Lessons on prospecting, the door approach and solar products. They stay open to you at any time.</p>
       <button class="btn" data-act="open-training">OPEN SALES TRAINING</button>`},
+    info: {t:'General Info', sum:'General Info', body:`
+      <p>Your office address, meeting times and what to expect. Always open to you.</p>
+      <button class="btn" data-act="open-info">OPEN GENERAL INFO</button>`},
     contacts: {t:'Contacts', sum:'Contacts', body:`
       <p>Who to call or email for payroll, licensing, IT and more. Always open to you.</p>
       <button class="btn" data-act="open-contacts">OPEN CONTACTS</button>`},
@@ -499,7 +512,8 @@ function defs(p, S, L, cur){
         <li>Their <b>utility bill</b>.</li>
         <li>A <b>credit pre-screen</b> run in Terros.</li></ol>
         <p>Then you have 90 days to reach <b>12 SRAs</b> (Sunrun approved sales) and <b>7 CAPs</b> (customer approved proposals).</p>
-        <a class="ext" href="${TERROS}" target="_blank" rel="noopener">Get Terros on the App Store</a>`
+        <a class="ext" href="${TERROS}" target="_blank" rel="noopener">Get Terros for iPhone</a>
+        <a class="ext" href="${TERROS_ANDROID}" target="_blank" rel="noopener">Get Terros for Android</a>`
       : `${drafted ? '' : `<div class="days ${c.daysLeft <= 14 ? 'low' : ''}"><b>${c.daysLeft}</b><span>days left<br>in Combine</span></div>`}
         ${metric('SRA', c.sra, 12, 'Sunrun approved sales, within your 90 days')}
         ${metric('CAP', c.cap, 7, 'Customer approved proposals, within your 90 days')}
@@ -633,7 +647,7 @@ function messageView(h){ $('#view').innerHTML = `<div class="up msg">${h}</div>`
 
 async function enter(d, remember){
   let p;
-  try { p = await lookup(d); if (p && !DEMO) { await Promise.all([loadLessons(), loadContacts(p)]); } } catch(e){ return {error:'We could not reach the server. Check your connection and try again.'}; }
+  try { p = await lookup(d); if (p && !DEMO) { await Promise.all([loadLessons(), loadContacts(p), loadInfo(p)]); } } catch(e){ return {error:'We could not reach the server. Check your connection and try again.'}; }
   if (!p) return {error:(d.indexOf('id:') === 0 ? 'We cannot find that Employee ID. Check the digits, or text ' : 'We cannot find that number. Check the digits, or text ') + ADMIN + '.'};
   const q = d;                                   // what the person typed: 10-digit phone or "id:<Rep ID>"
   if (p.repId) d = 'r' + p.repId;                // hired: local ticks follow the Rep ID, whichever way they sign in
@@ -671,6 +685,7 @@ function journey(p, d, again){
     his: !!L.his,
     training: false,
     contacts: false,
+    info: false,
     combine: drafted,
     draft: false
   };
@@ -704,6 +719,7 @@ function journey(p, d, again){
     const a = b.dataset.act;
     if (a === 'open-training') return trainingView(p, d);
     if (a === 'open-contacts') return contactsView(p, d);
+    if (a === 'open-info') return infoView(p, d);
     if (a === 'emails' || a === 'i9' || a === 'recheck' || a === 'his') setLocal(d, a, true);
     else if (a.indexOf('un-') === 0) setLocal(d, a.slice(3), false);
     journey(p, d, true);
@@ -739,12 +755,14 @@ function homeView(p, d, again){
       <div class="idchip">Sunrun ID <b>${esc(p.repId)}</b></div>${who}</div>
     ${combine}${grad ? '' : setup}
     <div class="hsec" id="h-training"><h2>TRAINING</h2><div class="hcard hb">${D.training.body}</div></div>
+    <div class="hsec" id="h-info"><h2>GENERAL INFO</h2><div class="hcard hb">${D.info.body}</div></div>
     <div class="hsec" id="h-contacts"><h2>CONTACTS</h2><div class="hcard hb">${D.contacts.body}</div></div></div>`;
   if ($('#h-setup')) $('#h-setup .sh').addEventListener('click', e => { const el = $('#h-setup'); e.currentTarget.setAttribute('aria-expanded', el.classList.toggle('open')); });
   document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
     const a = b.dataset.act;
     if (a === 'open-training') return trainingView(p, d);
     if (a === 'open-contacts') return contactsView(p, d);
+    if (a === 'open-info') return infoView(p, d);
     if (a === 'recheck' || a === 'his') setLocal(d, a, true);
     else if (a.indexOf('un-') === 0) setLocal(d, a.slice(3), false);
     homeView(p, d, true);
@@ -804,7 +822,8 @@ LH[slug('How to Use Terros')] = `
   <li>Their <b>utility bill</b>.</li>
   <li>A <b>credit pre-screen</b>, run inside Terros.</li></ol>
   <p>Once the account exists, your Combine countdown begins.</p>
-  <a class="ext" href="${TERROS}" target="_blank" rel="noopener">Get Terros on the App Store</a>`;
+  <a class="ext" href="${TERROS}" target="_blank" rel="noopener">Get Terros for iPhone</a>
+        <a class="ext" href="${TERROS_ANDROID}" target="_blank" rel="noopener">Get Terros for Android</a>`;
 const CURR = [
   ['Start here', ["Let's Get Started", 'How to Use Terros', 'Welcome to the Team!']],
   ['Prospecting', ['Prospecting Intro','Roof Types','Main Panel','Types of Meters','Area Strategy']],
@@ -827,7 +846,7 @@ function buildCurr(){
 buildCurr();
 // Lessons tab -> app. Light markup in the Content cell: blank line = paragraph, "## " subheading, "- " bullet, "! " highlighted note, [text](https://link) button.
 function lessonHtml(txt){
-  const inl = t => esc(t).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, a, u) => '<a class="ext" href="' + u + '" target="_blank" rel="noopener">' + a + '</a>');
+  const inl = t => esc(t).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*\w])\*([^\s*](?:[^*]*[^\s*])?)\*(?![*\w])/g, '$1<em>$2</em>').replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, a, u) => '<a class="ext" href="' + u + '" target="_blank" rel="noopener">' + a + '</a>');
   const img = x => { const m = x.match(/^!\[([^\]]*)\]\(([^\s)]+)\)$/); if (!m || !/^(https?:\/\/[^\s]+|[\w][\w.\/%-]*)$/.test(m[2])) return ''; return '<figure class="lfig"><img src="' + esc(m[2]) + '" alt="' + esc(m[1]) + '" loading="lazy">' + (m[1] ? '<figcaption>' + esc(m[1]) + '</figcaption>' : '') + '</figure>'; };
   let out = '', list = null;                       // list: 'ul' | 'ol' | null
   const close = () => { if (list) { out += '</' + list + '>'; list = null; } };
@@ -878,6 +897,35 @@ async function loadContacts(p){
     const rows = ((await r.json()).contacts || []).filter(x => x.name);
     if (rows.length) CONTACTS = rows;
   } catch (e) { /* keep built-in list */ }
+}
+// General Info: the sheet's "Info" tab (Category, Title, Content, Office, Order, Visible). The server already filtered it to this rep's office.
+let INFO = null;
+async function loadInfo(p){
+  if (DEMO || !p) return;
+  try {
+    const r = await fetch(APPS_SCRIPT_URL + '?action=info&' + (p.repId ? 'id=' + encodeURIComponent(p.repId) : 'mobile=' + encodeURIComponent(p.mobile || '')));
+    INFO = ((await r.json()).info || []).filter(x => x.title);
+  } catch (e) { INFO = null; }
+}
+function infoView(p, d){
+  const rows = DEMO ? [
+    {cat:'Your office', title:'Office address', content:'**Sample address**\n\n[Get directions](https://maps.google.com/?q=Sunrun)'},
+    {cat:'Your office', title:'Meeting times', content:'- Monday: 9:00 AM\n- Thursday: 9:00 AM'},
+    {cat:'Glossary', title:'SRA', content:'Sunrun approved sale.'}
+  ] : (INFO || []);
+  const cats = [], by = {};
+  rows.forEach(r => { const k = r.cat || 'General'; (by[k] = by[k] || (cats.push(k), [])).push(r); });
+  const html = cats.length ? cats.map((k, i) => `<div class="icat ${i === 0 ? 'open' : ''}"><button class="ich" aria-expanded="${i === 0}"><span>${esc(k)}</span>${CHEV}</button>
+      <div class="icb hb">${by[k].map(r => `<div class="ii"><h3>${esc(r.title)}</h3>${lessonHtml(r.content)}</div>`).join('')}</div></div>`).join('')
+    : '<p class="lede">Nothing here yet. Check back soon.</p>';
+  $('#view').innerHTML = `<div class="up">
+    <button class="back" id="bk">${BACK} My journey</button>
+    <div class="eyebrow">General Info</div>
+    <h1>GOOD<br><em>TO KNOW.</em></h1>
+    <div class="ctwrap">${html}</div></div>`;
+  window.scrollTo(0, 0);
+  document.querySelectorAll('.ich').forEach(b => b.addEventListener('click', () => { const el = b.closest('.icat'); b.setAttribute('aria-expanded', el.classList.toggle('open')); }));
+  $('#bk').addEventListener('click', () => journey(p, d, 'back'));
 }
 function contactsView(p, d){
   const cats = [], by = {};
