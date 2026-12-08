@@ -268,6 +268,32 @@ button.les:hover{background:rgba(170,221,221,.07)}
 .lesson h3{font-family:var(--fd);font-weight:400;font-size:28px;letter-spacing:1px;color:var(--cy);margin:28px 0 8px;line-height:1}
 .lesson h3:first-child{margin-top:0}
 .lesson p{margin-bottom:12px}
+/* post-hire home */
+.hsec{margin-top:28px}
+.hsec>h2{font-family:var(--fd);font-weight:400;font-size:30px;letter-spacing:1.5px;line-height:1;margin-bottom:12px}
+.hcard{border:1px solid var(--line);background:var(--card);padding:18px 16px}
+.hb p{color:var(--muted);margin-bottom:12px}
+.hb p b{color:var(--ink)}
+.hb ol{margin:0 0 12px;padding-left:20px;display:flex;flex-direction:column;gap:10px}
+.hb li::marker{color:var(--cy);font-weight:700}
+.hb .btn{margin-top:6px;font-size:21px;line-height:1.1;padding:10px 8px;letter-spacing:2px}
+.hb>.sub:first-child{margin-top:0}
+.idchip{display:inline-flex;align-items:baseline;gap:10px;border:1px solid var(--cy);padding:6px 14px;margin-top:14px;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.idchip b{font-family:var(--fd);font-weight:400;font-size:24px;letter-spacing:2px;color:var(--cy)}
+.who{margin-top:14px;color:var(--muted);font-size:15px;line-height:1.6}
+.who b{color:var(--ink)}
+.who a{color:var(--cy);font-weight:700;text-decoration:none;display:inline-block;min-height:32px}
+.setup .sh{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;background:none;border:0;color:inherit;text-align:left;cursor:pointer;padding:0;font:inherit}
+.setup .sh .n{display:block;font-weight:700;font-size:17px}
+.setup .sh .s{display:block;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:var(--sand);margin-top:2px}
+.setup.ok .sh .s{color:var(--cy)}
+.setup .sp{display:none;margin-top:12px;border-top:1px solid var(--line)}
+.setup.open .sp{display:block}
+.setup.open .chev{transform:rotate(180deg)}
+.setup .si{padding:16px 0;border-bottom:1px solid var(--line)}
+.setup .si:last-child{border-bottom:0;padding-bottom:0}
+.setup .si h3{font-size:15px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.setup .si h3 svg{width:16px;height:16px;stroke:var(--cy);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .ctwrap{margin-top:22px}
 .ctg{margin-bottom:26px}
 .ct{border:1px solid var(--line);background:var(--card);padding:16px;margin-top:10px}
@@ -627,6 +653,7 @@ async function enter(d, remember){
 }
 
 function journey(p, d, again){
+  if (p.repId) return homeView(p, d, again);   // hired: focused home (progress, training, contacts)
   const S = p.done || {}, L = local(d), c = p.combine;
   const hired = !!p.repId;   // Sunrun issues the ID at hire; it appears on the rep's Onboarding row
   const missed = !!(c && c.status === 'Missed The Draft'), drafted = !!(c && c.status === 'Drafted');
@@ -684,6 +711,44 @@ function journey(p, d, again){
   if (again === 'back') { const t = $('#b-training .card'); if (t) t.scrollIntoView({block:'start'}); return; }
   if (!again) window.scrollTo(0,0);
   if (curIdx > 0) setTimeout(jump, again ? 80 : 650); // done boxes fade above; land on the next one
+}
+
+// ===== Post-hire home: Combine progress, Finish setting up, Training, Contacts =====
+function homeView(p, d, again){
+  const S = p.done || {}, L = local(d), c = p.combine;
+  const missed = !!(c && c.status === 'Missed The Draft'), drafted = !!(c && c.status === 'Drafted');
+  const D = defs(p, S, L, null);
+  const stepDone = {chat: !!S.chat, recheck: !!L.recheck, his: !!L.his};
+  const left = (stepDone.recheck ? 0 : 1) + (stepDone.his ? 0 : 1);   // Chat is admin-managed, so it never counts as "left"
+  const body = {chat: D.chat.body, recheck: defs(p, S, L, 'recheck').recheck.body, his: defs(p, S, L, 'his').his.body};
+  const titles = {chat: 'Google Chat access', recheck: 'Recheck', his: 'HIS License'};
+  const items = ['recheck', 'his', 'chat'].map(k => `<div class="si hb"><h3>${stepDone[k] ? CHECK : ''}${titles[k]}</h3>${body[k]}</div>`).join('');
+  const setup = `<div class="hsec"><div class="hcard setup ${left ? 'open' : 'ok'}" id="h-setup">
+      <button class="sh" aria-expanded="${left > 0}"><span><span class="n">Finish setting up</span><span class="s">${left ? left + (left === 1 ? ' step left' : ' steps left') : 'All set'}</span></span>${CHEV}</button>
+      <div class="sp">${items}</div></div></div>`;
+  const combine = missed ? '' : `<div class="hsec" id="h-combine"><h2>THE COMBINE</h2><div class="hcard hb">
+      ${drafted ? D.draft.body + '<div class="sub">Your numbers</div>' : ''}${D.combine.body}</div></div>`;
+  const who = (p.squad || p.leader) ? `<div class="who">${p.squad ? `Squad: <b>${esc(p.squad)}</b><br>` : ''}${p.leader ? `Leader: <b>${esc(p.leader)}</b>${p.leaderPhone ? ` &middot; <a href="tel:+1${String(p.leaderPhone).replace(/\D/g, '').slice(-10)}">${esc(prettyPhone(p.leaderPhone))}</a>` : ''}` : ''}</div>` : '';
+  const y = again === true ? window.scrollY : 0;
+  $('#view').innerHTML = `<div class="${again ? '' : 'up'}">
+    <div class="hi"><div class="eyebrow">Original Region</div>
+      <h1>HI, <em>${esc(first(p.name)).toUpperCase()}.</em></h1>
+      <div class="idchip">Sunrun ID <b>${esc(p.repId)}</b></div>${who}</div>
+    ${combine}${setup}
+    <div class="hsec" id="h-training"><h2>TRAINING</h2><div class="hcard hb">${D.training.body}</div></div>
+    <div class="hsec" id="h-contacts"><h2>CONTACTS</h2><div class="hcard hb">${D.contacts.body}</div></div></div>`;
+  $('#h-setup .sh').addEventListener('click', e => { const el = $('#h-setup'); e.currentTarget.setAttribute('aria-expanded', el.classList.toggle('open')); });
+  document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
+    const a = b.dataset.act;
+    if (a === 'open-training') return trainingView(p, d);
+    if (a === 'open-contacts') return contactsView(p, d);
+    if (a === 'recheck' || a === 'his') setLocal(d, a, true);
+    else if (a.indexOf('un-') === 0) setLocal(d, a.slice(3), false);
+    homeView(p, d, true);
+  }));
+  if (again === 'back') { const t = $('#h-training'); if (t) t.scrollIntoView({block: 'start'}); return; }
+  if (again === true) { window.scrollTo(0, y); return; }
+  window.scrollTo(0, 0);
 }
 
 // ===== Sales Training: curriculum and lessons =====
