@@ -60,6 +60,7 @@ input.tx{width:100%;padding:12px;font-size:17px;border:1px solid #bbb;border-rad
 .sl ol li::marker{color:#0e8f8f;font-weight:800}
 .sl .h3{font-size:calc(40px*var(--f));font-weight:800;color:#0e8f8f;text-transform:uppercase;letter-spacing:.05em;margin:.5em 0 .35em}
 .sl .lead{font-size:calc(58px*var(--f));line-height:1.3;margin-bottom:.4em}
+.sl .quote{font-size:calc(46px*var(--f));line-height:1.3;margin:0 0 .55em;padding-left:28px;border-left:8px solid #cfe9e9;color:#222}
 .sl .pair{border-left:12px solid #0e8f8f;padding:6px 0 6px 30px;margin-bottom:34px}
 .sl .pair .q{font-size:calc(48px*var(--f));font-weight:800;line-height:1.2}
 .sl .pair .a{font-size:calc(42px*var(--f));line-height:1.3;margin-top:10px;color:#333}
@@ -170,6 +171,7 @@ function parse(txt){
     if((m=l.match(/^(\d+)[.)]\s+(.*)$/))){ flush(); out.push({t:'ol',n:+m[1],s:m[2].trim()}); return; }
     if((m=l.match(/^!\s+(.*)$/))){ flush(); out.push({t:'p',s:m[1].trim()}); return; }
     if(isBoldOnly(l)){ flush(); out.push({t:'p',s:l}); return; }
+    if((m=l.match(/^\*\*([^*]+?)(:?)\*\*(:?)\s+(\S.*)$/)) && (m[2]||m[3])){ flush(); out.push({t:'lp',q:m[1].trim(),a:m[4].trim()}); return; }
     para.push(l);
   });
   flush(); return out;
@@ -219,12 +221,13 @@ function buildSlides(L){
 
   secs.forEach(sec=>{
     const secTitle=sec.title||L.title;
-    const hasList=sec.blocks.some(b=>b.t==='ul'||b.t==='ol');
-    const hasH3=sec.blocks.some(b=>b.t==='h3');
     const bb=sec.blocks;
+    const hasList=bb.some(b=>b.t==='ul'||b.t==='ol'||b.t==='lp');
+    const hasH3=bb.some(b=>b.t==='h3');
     const hasPair=bb.some((b,i)=>b.t==='p'&&isBoldOnly(b.s)&&bb[i+1]&&bb[i+1].t==='p');
-    let leadDone = hasList||hasH3||hasPair;
-    let cur=null, count=0, first=true, limit=MAX_BULLETS;
+    const isScript=/script/i.test(secTitle);
+    let leadDone = hasList||hasH3||hasPair||isScript;
+    let cur=null, count=0, first=true, limit=MAX_BULLETS, afterH3=false;
     const segLimit=(from)=>{ let n=0; for(let j=from;j<bb.length&&bb[j].t!=='img'&&bb[j].t!=='brk';j++) if(bb[j].t==='ul'||bb[j].t==='ol') n++;
       if(n<=MAX_BULLETS+2) return 99; return Math.ceil(n/Math.ceil(n/MAX_BULLETS)); };
     const open=(cont,auto)=>{ cur={kind:'text',section:L.section,title:secTitle+(cont?' (continued)':''),items:[],notes:[],auto:!!auto,sec:secTitle}; count=0; first=false; };
@@ -235,6 +238,7 @@ function buildSlides(L){
       cur=null;
     };
     const ensure=()=>{ if(!cur) open(!first,false); };
+    const units=t=>cur.items.filter(x=>x.t===t).length;
     if(tn[normT(secTitle)]){ ensure(); cur.notes.push({tn:1,html:tn[normT(secTitle)]}); used[normT(secTitle)]=1; }
     for(let i=0;i<bb.length;i++){
       const b=bb[i];
@@ -242,18 +246,26 @@ function buildSlides(L){
       if(b.t==='img'){ close();
         slides.push({kind:'image',section:L.section,title:secTitle,src:b.src,cap:b.alt,notes:[],sec:secTitle});
         continue; }
-      if(b.t==='h3'){ ensure(); cur.items.push({t:'h3',s:b.s}); continue; }
+      if(b.t==='h3'){ ensure(); if(units('h3')>=2){ close(); open(true,true); } cur.items.push({t:'h3',s:b.s}); afterH3=true; continue; }
       if(b.t==='ul'||b.t==='ol'){
         ensure();
         if(count===0) limit=segLimit(i);
         if(count>=limit){ close(); open(true,true); limit=segLimit(i); }
-        cur.items.push(b.t==='ul'?{t:'ul',s:b.s}:{t:'ol',n:b.n,s:b.s}); count++; continue; }
+        cur.items.push(b.t==='ul'?{t:'ul',s:b.s}:{t:'ol',n:b.n,s:b.s}); count++; afterH3=false; continue; }
+      if(b.t==='lp'){
+        ensure(); if(units('pair')>=3){ close(); open(true,true); }
+        cur.items.push({t:'pair',q:b.q,a:b.a}); continue; }
       if(b.t==='p'){
         if(isBoldOnly(b.s) && bb[i+1] && bb[i+1].t==='p'){
           ensure();
-          const npairs=cur.items.filter(x=>x.t==='pair').length;
-          if(npairs>=3){ close(); open(true,true); }
-          cur.items.push({t:'pair',q:b.s.replace(/^\*\*|\*\*[:.]?$/g,''),a:bb[i+1].s}); i++; continue; }
+          if(units('pair')>=3){ close(); open(true,true); }
+          cur.items.push({t:'pair',q:b.s.replace(/^\*\*|[:.]?\*\*[:.]?$/g,''),a:bb[i+1].s}); i++; continue; }
+        if(isScript || afterH3){
+          ensure(); if(isScript && units('quote')>=3){ close(); open(true,true); }
+          const sh=b.s.length<=300?b.s:firstSentence(b.s);
+          cur.items.push({t:'quote',s:sh}); afterH3=false;
+          if(sh!==b.s) cur.notes.push({html:'<p>'+inl(b.s)+'</p>'});
+          continue; }
         if(!leadDone){ leadDone=true; ensure();
           const sh=b.s.length<=260?b.s:firstSentence(b.s);
           cur.items.push({t:'lead',s:sh});
@@ -286,6 +298,7 @@ function slideHtml(s,n,total){
     if(it.t==='ol'){ if(list!=='ol'){ closeL(); b+='<ol start="'+it.n+'">'; list='ol'; } b+='<li>'+inl(it.s)+'</li>'; return; }
     closeL();
     if(it.t==='h3') b+='<div class="h3">'+inl(it.s)+'</div>';
+    else if(it.t==='quote') b+='<div class="quote">'+inl(it.s)+'</div>';
     else if(it.t==='lead') b+='<div class="lead">'+inl(it.s)+'</div>';
     else if(it.t==='pair') b+='<div class="pair"><div class="q">'+inl(it.q)+'</div><div class="a">'+inl(it.a)+'</div></div>';
   });
