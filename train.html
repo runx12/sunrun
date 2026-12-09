@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>RunX Trainer</title>
+<link rel="icon" href="favicon-32.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;background:#111;color:#111;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer}
+.hide{display:none!important}
+
+/* ---------- gate / picker / review (normal pages) ---------- */
+.page{min-height:100%;background:#f4f3ef;padding:20px 16px 60px}
+.wrap{max-width:900px;margin:0 auto}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.top img{height:22px}
+.top h1{font-size:22px;font-weight:700;flex:1}
+.btn{background:#111;color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:15px;font-weight:600}
+.btn.alt{background:#fff;color:#111;border:1px solid #bbb}
+.btn.sm{padding:6px 11px;font-size:13px}
+input.tx{width:100%;padding:12px;font-size:17px;border:1px solid #bbb;border-radius:8px;background:#fff}
+.gate{max-width:380px;margin:12vh auto 0;background:#fff;border-radius:14px;padding:26px;box-shadow:0 2px 14px #0002}
+.gate h1{font-size:22px;margin-bottom:6px}
+.gate p{color:#555;font-size:15px;margin-bottom:14px}
+.err{color:#b00020;font-size:14px;margin-top:10px;min-height:18px}
+.banner{background:#fff3cd;border:1px solid #e6c860;border-radius:8px;padding:9px 12px;font-size:14px;margin-bottom:14px}
+.sec{margin:22px 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#666;font-weight:700}
+.row{display:flex;align-items:center;gap:10px;background:#fff;border-radius:10px;padding:12px 14px;margin-bottom:7px}
+.row .t{flex:1;font-size:17px;font-weight:600}
+.row .t small{display:block;font-weight:400;color:#777;font-size:13px;margin-top:2px}
+.row.soon{opacity:.5}
+.tabs{display:flex;gap:8px;margin-bottom:10px}
+.grp{background:#fff;border-radius:12px;padding:14px;margin-bottom:18px}
+.grp h2{font-size:18px;margin-bottom:2px}
+.grp .meta{font-size:13px;color:#777;margin-bottom:10px}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px}
+.th{position:relative;width:224px;height:126px;border:1px solid #ccc;border-radius:4px;overflow:hidden;background:#fff;cursor:pointer}
+.th .sc{position:absolute;left:0;top:0;width:1920px;height:1080px;transform:scale(.11667);transform-origin:0 0;pointer-events:none}
+.th b{position:absolute;right:4px;bottom:3px;background:#111;color:#fff;font-size:11px;padding:1px 6px;border-radius:9px;z-index:2}
+.th i{position:absolute;left:4px;top:3px;background:#b00020;color:#fff;font-size:11px;padding:1px 6px;border-radius:9px;font-style:normal;z-index:2}
+.th.auto{outline:2px solid #e0a800}
+.legend{font-size:13px;color:#555;margin-bottom:14px}
+
+/* ---------- slide (1920x1080 logical) ---------- */
+.sl{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#fff;color:#111;overflow:hidden;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+.sl .bar{position:absolute;left:0;top:0;width:24px;height:1080px;background:#0e8f8f}
+.sl .in{position:absolute;left:110px;right:110px;top:70px;bottom:130px;display:flex;flex-direction:column;--f:1}
+.sl .ttl{font-size:calc(78px*var(--f));font-weight:800;line-height:1.08;margin-bottom:34px;letter-spacing:-.01em}
+.sl .body{flex:1;min-height:0}
+.sl .lg{position:absolute;left:110px;right:110px;bottom:40px;height:46px;display:flex;align-items:center;justify-content:space-between}
+.sl .lg img{height:34px;opacity:.9}
+.sl .lg span{font-size:28px;color:#777}
+.sl ul,.sl ol{padding-left:1.1em;font-size:calc(56px*var(--f));line-height:1.28}
+.sl li{margin-bottom:.38em;padding-left:.15em}
+.sl ul li::marker{color:#0e8f8f}
+.sl ol li::marker{color:#0e8f8f;font-weight:800}
+.sl .h3{font-size:calc(40px*var(--f));font-weight:800;color:#0e8f8f;text-transform:uppercase;letter-spacing:.05em;margin:.5em 0 .35em}
+.sl .lead{font-size:calc(58px*var(--f));line-height:1.3;margin-bottom:.4em}
+.sl .pair{border-left:12px solid #0e8f8f;padding:6px 0 6px 30px;margin-bottom:34px}
+.sl .pair .q{font-size:calc(48px*var(--f));font-weight:800;line-height:1.2}
+.sl .pair .a{font-size:calc(42px*var(--f));line-height:1.3;margin-top:10px;color:#333}
+.sl strong{font-weight:800}
+.sl.k-title{background:#111;color:#fff}
+.sl.k-title .bar{background:#0e8f8f}
+.sl.k-title .in{justify-content:center;top:0;bottom:0}
+.sl.k-title .sectn{font-size:44px;letter-spacing:.12em;text-transform:uppercase;color:#7fd6d6;margin-bottom:30px;font-weight:700}
+.sl.k-title .big{font-size:128px;font-weight:800;line-height:1.05;letter-spacing:-.02em}
+.sl.k-title .lg span{color:#aaa}
+.sl.k-title .lg img{filter:invert(1)}
+.sl.k-image .in{top:50px;bottom:120px;align-items:center}
+.sl.k-image .ttl{font-size:56px;margin-bottom:16px;align-self:flex-start}
+.sl.k-image .imgbox{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.sl.k-image img.pic{max-width:100%;max-height:100%;object-fit:contain}
+.sl.k-image .cap{font-size:30px;color:#555;margin-top:12px}
+
+/* ---------- present mode ---------- */
+#present{position:fixed;inset:0;background:#000;z-index:50;overflow:hidden;user-select:none}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+#hit{position:absolute;inset:0;z-index:3}
+#notes{position:absolute;left:0;right:0;bottom:0;max-height:42%;overflow:auto;background:#111e;color:#f0f0f0;padding:16px 24px 20px;font-size:22px;line-height:1.4;z-index:6;border-top:3px solid #0e8f8f}
+#notes h4{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#7fd6d6;margin-bottom:6px}
+#notes p{margin-bottom:.6em}#notes ul,#notes ol{padding-left:1.2em;margin-bottom:.6em}
+#hint{position:absolute;right:14px;top:12px;z-index:7;display:flex;gap:6px;opacity:0;transition:opacity .25s}
+#present:hover #hint,#hint.show{opacity:1}
+#hint button{background:#000a;color:#fff;border:1px solid #fff6;border-radius:6px;padding:6px 11px;font-size:14px}
+#nonotes{position:absolute;left:14px;top:12px;z-index:7;color:#fff;background:#0008;font-size:13px;padding:4px 9px;border-radius:6px;opacity:0;transition:opacity .25s}
+#present:hover #nonotes{opacity:1}
+
+/* ---------- print ---------- */
+#printarea{display:none}
+@page{size:1920px 1080px;margin:0}
+@media print{
+  body{background:#fff}
+  body.printing>*:not(#printarea){display:none!important}
+  body.printing #printarea{display:block}
+  #printarea .pg{position:relative;width:1920px;height:1080px;page-break-after:always;break-after:page;overflow:hidden}
+  .sl,.sl .bar,.sl.k-title{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media screen{#printarea.preview{display:block;background:#888;padding:12px}#printarea.preview .pg{position:relative;width:1920px;height:1080px;margin-bottom:12px;zoom:.5}}
+</style>
+</head>
+<body>
+
+<div id="gate" class="page hide"><div class="gate">
+  <h1>RunX Trainer</h1>
+  <p>Enter the trainer passcode.</p>
+  <input id="key" class="tx" type="password" autocomplete="current-password" placeholder="Passcode">
+  <div style="margin-top:12px"><button class="btn" id="go" style="width:100%">Open</button></div>
+  <div class="err" id="gerr"></div>
+</div></div>
+
+<div id="picker" class="page hide"><div class="wrap">
+  <div class="top"><img src="logo-runx.svg" alt="RunX"><h1>Trainer presenter</h1>
+    <button class="btn alt sm" id="rvBtn">Review slides</button>
+    <button class="btn alt sm" id="outBtn">Lock</button></div>
+  <div id="banner" class="banner hide"></div>
+  <input id="q" class="tx" placeholder="Search lessons" style="margin-bottom:6px">
+  <div id="list"></div>
+</div></div>
+
+<div id="review" class="page hide"><div class="wrap" style="max-width:1000px">
+  <div class="top"><img src="logo-runx.svg" alt="RunX"><h1>Review slides</h1>
+    <button class="btn alt sm" id="rvBack">Back</button></div>
+  <div class="legend">Each tile is one slide, in order. A <span style="background:#b00020;color:#fff;padding:0 6px;border-radius:9px;font-size:11px">red tag</span> means the text overflowed and was shrunk as far as it goes. An <span style="outline:2px solid #e0a800;padding:0 4px">amber outline</span> means the slide was split automatically (a long list). To force a break yourself, put a line with just <b>---</b> in the lesson’s Content cell. Click any tile to present from that slide.</div>
+  <div id="rvlist"></div>
+</div></div>
+
+<div id="present" class="hide">
+  <div id="stage"></div><div id="hit"></div>
+  <div id="notes" class="hide"></div>
+  <div id="hint" class="show"><button id="bPrev">◀</button><button id="bNext">▶</button><button id="bNotes">Notes (N)</button><button id="bFull">Full screen (F)</button><button id="bPrint">Print</button><button id="bExit">Exit (Esc)</button></div>
+</div>
+<div id="printarea"></div>
+
+<script>
+/* ===== settings ===== */
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzc5CTIURuhD13VuQxx2k9OVUtZ8EeYifcYMppcGzM2-TMP2_7UP76AFL-OqOuu6K0JtA/exec';
+const DEMO = false;
+const DEMO_DATA = null;
+const MAX_BULLETS = 6;
+const LOGO_SUN = 'logo-sunrun.svg', LOGO_RUNX = 'logo-runx.svg';
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ===== inline markup: **bold**  *italic*  [text](url) ===== */
+function inl(t){
+  return esc(t)
+    .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+    .replace(/(^|[^*\w])\*([^\s*](?:[^*]*[^\s*])?)\*(?![*\w])/g,'$1<em>$2</em>')
+    .replace(/\[([^\]]+)\]\s*\(?(https?:\/\/[^\s)]+)\)?/g,'$1');
+}
+
+/* ===== lesson text -> blocks ===== */
+function parse(txt){
+  const out=[]; let para=[];
+  const flush=()=>{ if(para.length){ out.push({t:'p',s:para.join(' ')}); para=[]; } };
+  String(txt||'').replace(/\r\n?/g,'\n').split('\n').forEach(raw=>{
+    const l=raw.trim(); let m;
+    if(!l){ flush(); return; }
+    if(/^-{3,}$/.test(l)){ flush(); out.push({t:'brk'}); return; }
+    if((m=l.match(/^###\s+(.*)$/))){ flush(); out.push({t:'h3',s:m[1].trim()}); return; }
+    if((m=l.match(/^##\s+(.*)$/))){ flush(); out.push({t:'h2',s:m[1].trim()}); return; }
+    if((m=l.match(/^!\[([^\]]*)\]\(([^)]+)\)/))){ flush(); out.push({t:'img',alt:m[1].trim(),src:m[2].trim()}); return; }
+    if((m=l.match(/^[-•]\s+(.*)$/))){ flush(); out.push({t:'ul',s:m[1].trim()}); return; }
+    if((m=l.match(/^(\d+)[.)]\s+(.*)$/))){ flush(); out.push({t:'ol',n:+m[1],s:m[2].trim()}); return; }
+    if((m=l.match(/^!\s+(.*)$/))){ flush(); out.push({t:'p',s:m[1].trim()}); return; }
+    if(isBoldOnly(l)){ flush(); out.push({t:'p',s:l}); return; }
+    para.push(l);
+  });
+  flush(); return out;
+}
+function splitSections(blocks, fallbackTitle){
+  const secs=[]; let cur={title:'',blocks:[]};
+  blocks.forEach(b=>{
+    if(b.t==='h2'){ if(cur.title||cur.blocks.length) secs.push(cur); cur={title:b.s,blocks:[]}; }
+    else cur.blocks.push(b);
+  });
+  if(cur.title||cur.blocks.length) secs.push(cur);
+  return secs;
+}
+const isBoldOnly = s => /^\*\*[^*]+\*\*[:.]?$/.test(s.trim());
+const firstSentence = s => { const m=s.match(/^.*?[.!?](?=\s|$)/); return m?m[0]:s; };
+const normT = s => String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+
+/* simple html for speaker notes */
+function notesHtml(txt){ return blocksHtml(parse(txt)); }
+function blocksHtml(bl){
+  let h='', list=null;
+  const close=()=>{ if(list){ h+='</'+list+'>'; list=null; } };
+  bl.forEach(b=>{
+    if(b.t==='ul'||b.t==='ol'){ if(list!==b.t){ close(); h+='<'+b.t+'>'; list=b.t; } h+='<li>'+inl(b.s)+'</li>'; return; }
+    close();
+    if(b.t==='p') h+='<p>'+inl(b.s)+'</p>';
+    else if(b.t==='h3'||b.t==='h2') h+='<p><strong>'+inl(b.s)+'</strong></p>';
+  });
+  close(); return h;
+}
+
+/* ===== lesson -> slides ===== */
+function buildSlides(L){
+  const slides=[]; const blocks=parse(L.content);
+  const secs=splitSections(blocks);
+  // trainer notes by section
+  const tn={}; let tnGeneral='';
+  if(L.notes && L.notes.trim()){
+    splitSections(parse(L.notes)).forEach(s=>{
+      const html=blocksHtml(s.blocks);
+      if(s.title) tn[normT(s.title)]=(tn[normT(s.title)]||'')+html; else tnGeneral+=html;
+    });
+  }
+  const used={};
+  const title={kind:'title',section:L.section,title:L.title,notes:[],auto:false};
+  slides.push(title);
+
+  secs.forEach(sec=>{
+    const secTitle=sec.title||L.title;
+    const hasList=sec.blocks.some(b=>b.t==='ul'||b.t==='ol');
+    const hasH3=sec.blocks.some(b=>b.t==='h3');
+    const bb=sec.blocks;
+    const hasPair=bb.some((b,i)=>b.t==='p'&&isBoldOnly(b.s)&&bb[i+1]&&bb[i+1].t==='p');
+    let leadDone = hasList||hasH3||hasPair;
+    let cur=null, count=0, first=true, limit=MAX_BULLETS;
+    const segLimit=(from)=>{ let n=0; for(let j=from;j<bb.length&&bb[j].t!=='img'&&bb[j].t!=='brk';j++) if(bb[j].t==='ul'||bb[j].t==='ol') n++;
+      if(n<=MAX_BULLETS+2) return 99; return Math.ceil(n/Math.ceil(n/MAX_BULLETS)); };
+    const open=(cont,auto)=>{ cur={kind:'text',section:L.section,title:secTitle+(cont?' (continued)':''),items:[],notes:[],auto:!!auto,sec:secTitle}; count=0; first=false; };
+    const close=()=>{
+      if(!cur) return;
+      if(cur.items.length) slides.push(cur);
+      else if(cur.notes.length){ const prev=slides[slides.length-1]; prev.notes=prev.notes.concat(cur.notes); }
+      cur=null;
+    };
+    const ensure=()=>{ if(!cur) open(!first,false); };
+    if(tn[normT(secTitle)]){ ensure(); cur.notes.push({tn:1,html:tn[normT(secTitle)]}); used[normT(secTitle)]=1; }
+    for(let i=0;i<bb.length;i++){
+      const b=bb[i];
+      if(b.t==='brk'){ close(); continue; }
+      if(b.t==='img'){ close();
+        slides.push({kind:'image',section:L.section,title:secTitle,src:b.src,cap:b.alt,notes:[],sec:secTitle});
+        continue; }
+      if(b.t==='h3'){ ensure(); cur.items.push({t:'h3',s:b.s}); continue; }
+      if(b.t==='ul'||b.t==='ol'){
+        ensure();
+        if(count===0) limit=segLimit(i);
+        if(count>=limit){ close(); open(true,true); limit=segLimit(i); }
+        cur.items.push(b.t==='ul'?{t:'ul',s:b.s}:{t:'ol',n:b.n,s:b.s}); count++; continue; }
+      if(b.t==='p'){
+        if(isBoldOnly(b.s) && bb[i+1] && bb[i+1].t==='p'){
+          ensure();
+          const npairs=cur.items.filter(x=>x.t==='pair').length;
+          if(npairs>=3){ close(); open(true,true); }
+          cur.items.push({t:'pair',q:b.s.replace(/^\*\*|\*\*[:.]?$/g,''),a:bb[i+1].s}); i++; continue; }
+        if(!leadDone){ leadDone=true; ensure();
+          const sh=b.s.length<=260?b.s:firstSentence(b.s);
+          cur.items.push({t:'lead',s:sh});
+          if(sh!==b.s) cur.notes.push({html:'<p>'+inl(b.s)+'</p>'});
+          continue; }
+        ensure(); cur.notes.push({html:'<p>'+inl(b.s)+'</p>'});
+      }
+    }
+    close();
+  });
+
+  // trainer notes that matched no section, plus general ones, go on the title slide
+  Object.keys(tn).forEach(k=>{ if(!used[k]) title.notes.push({tn:1,html:tn[k]}); });
+  if(tnGeneral) title.notes.unshift({tn:1,html:tnGeneral});
+  // if nothing but the title slide came out (lesson empty), leave just that.
+  return slides;
+}
+
+/* ===== slide -> html ===== */
+function slideHtml(s,n,total){
+  const lg='<div class="lg"><img src="'+LOGO_SUN+'" alt="Sunrun"><span>'+(n&&total?n+' / '+total:'')+'</span><img src="'+LOGO_RUNX+'" alt="RunX"></div>';
+  if(s.kind==='title')
+    return '<div class="sl k-title"><div class="bar"></div><div class="in"><div class="sectn">'+esc(s.section)+'</div><div class="big">'+esc(s.title)+'</div></div>'+lg+'</div>';
+  if(s.kind==='image')
+    return '<div class="sl k-image"><div class="bar"></div><div class="in"><div class="ttl">'+esc(s.title)+'</div><div class="imgbox"><img class="pic" src="'+esc(s.src)+'" alt=""></div>'+(s.cap?'<div class="cap">'+esc(s.cap)+'</div>':'')+'</div>'+lg+'</div>';
+  let b='', list=null;
+  const closeL=()=>{ if(list){ b+='</'+list+'>'; list=null; } };
+  s.items.forEach(it=>{
+    if(it.t==='ul'){ if(list!=='ul'){ closeL(); b+='<ul>'; list='ul'; } b+='<li>'+inl(it.s)+'</li>'; return; }
+    if(it.t==='ol'){ if(list!=='ol'){ closeL(); b+='<ol start="'+it.n+'">'; list='ol'; } b+='<li>'+inl(it.s)+'</li>'; return; }
+    closeL();
+    if(it.t==='h3') b+='<div class="h3">'+inl(it.s)+'</div>';
+    else if(it.t==='lead') b+='<div class="lead">'+inl(it.s)+'</div>';
+    else if(it.t==='pair') b+='<div class="pair"><div class="q">'+inl(it.q)+'</div><div class="a">'+inl(it.a)+'</div></div>';
+  });
+  closeL();
+  return '<div class="sl k-text"><div class="bar"></div><div class="in"><div class="ttl">'+inl(s.title)+'</div><div class="body">'+b+'</div></div>'+lg+'</div>';
+}
+/* shrink text until it fits; returns true if still overflowing */
+function fit(root){
+  const inn=root.querySelector('.in'), body=root.querySelector('.body');
+  if(!inn||!body) return false;
+  let f=1; inn.style.setProperty('--f',f);
+  const over=()=>body.scrollHeight>body.clientHeight+2;
+  while(over()&&f>0.6){ f=Math.round((f-0.04)*100)/100; inn.style.setProperty('--f',f); }
+  return over();
+}
+
+/* ===== data ===== */
+let DATA={lessons:[],correlation:[]}, DECKS=[], KEY='', FROM_CACHE='';
+const keyOf=(g,L)=>g+'~'+L.section+'~'+L.order;
+function rebuild(){
+  DECKS=[];
+  [['L','lessons','Lessons'],['C','correlation','Correlation trainings']].forEach(([g,k,label])=>{
+    const secOrder=[]; (DATA[k]||[]).forEach(L=>{ if(secOrder.indexOf(L.section)<0) secOrder.push(L.section); });
+    secOrder.forEach(sn=>{
+      (DATA[k]||[]).filter(L=>L.section===sn).sort((a,b)=>a.order-b.order).forEach(L=>{
+        const d={id:keyOf(g,L),group:label,L:L,ready:L.status==='ready'&&String(L.content||'').trim()!==''};
+        d.slides=d.ready?buildSlides(L):[];
+        DECKS.push(d);
+      });
+    });
+  });
+}
+async function load(){
+  if(DEMO){ DATA=DEMO_DATA; rebuild(); return true; }
+  try{
+    const r=await fetch(APPS_SCRIPT_URL+'?action=trainer&key='+encodeURIComponent(KEY));
+    const j=await r.json();
+    if(!j.ok) return false;
+    DATA=j; try{ localStorage.setItem('rx_tr_cache',JSON.stringify({t:Date.now(),d:j})); }catch(e){}
+    FROM_CACHE=''; rebuild(); return true;
+  }catch(e){
+    try{ const c=JSON.parse(localStorage.getItem('rx_tr_cache')||'null'); if(c&&c.d){ DATA=c.d; FROM_CACHE=new Date(c.t).toLocaleString(); rebuild(); return true; } }catch(_){}
+    throw e;
+  }
+}
+
+/* ===== views ===== */
+function show(id){ ['gate','picker','review','present'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id)); document.body.style.overflow=id==='present'?'hidden':'auto'; }
+function pickerView(){
+  show('picker');
+  const b=$('#banner'); if(FROM_CACHE){ b.textContent='Offline copy saved '+FROM_CACHE+'. Text only; images need a connection (use Print to PDF as a backup).'; b.classList.remove('hide'); } else b.classList.add('hide');
+  const q=normT($('#q').value); let h='', lastG='', lastS='';
+  DECKS.forEach((d,i)=>{
+    if(q && normT(d.L.title+' '+d.L.section).indexOf(q)<0) return;
+    if(d.group!==lastG){ lastG=d.group; lastS=''; if(d.group!=='Lessons') h+='<div class="sec" style="color:#0e8f8f;font-size:14px;margin-top:30px">'+esc(d.group)+'</div>'; }
+    if(d.L.section!==lastS){ lastS=d.L.section; h+='<div class="sec">'+esc(d.L.section)+'</div>'; }
+    h+='<div class="row'+(d.ready?'':' soon')+'"><div class="t">'+esc(d.L.title)+'<small>'+(d.ready?d.slides.length+' slides':'Coming soon')+'</small></div>'+
+       (d.ready?'<button class="btn sm" data-p="'+esc(d.id)+'">Present</button><button class="btn alt sm" data-pr="'+esc(d.id)+'">Print</button>':'')+'</div>';
+  });
+  $('#list').innerHTML=h||'<p style="color:#777;margin-top:20px">Nothing matches.</p>';
+}
+function reviewView(){
+  show('review'); let h='';
+  const mk=(s,n,total)=>'<div class="sc">'+slideHtml(s,n,total)+'</div>';
+  DECKS.filter(d=>d.ready).forEach(d=>{
+    h+='<div class="grp"><h2>'+esc(d.L.title)+'</h2><div class="meta">'+esc(d.L.section)+' · '+d.slides.length+' slides</div><div class="thumbs" data-d="'+esc(d.id)+'">';
+    d.slides.forEach((s,i)=>{ h+='<div class="th'+(s.auto?' auto':'')+'" data-d="'+esc(d.id)+'" data-n="'+i+'">'+mk(s,i+1,d.slides.length)+'<b>'+(i+1)+'</b></div>'; });
+    h+='</div></div>';
+  });
+  $('#rvlist').innerHTML=h||'<p>No ready lessons yet.</p>';
+  document.querySelectorAll('#rvlist .th').forEach(t=>{
+    if(fit(t.querySelector('.sl'))){ const i=document.createElement('i'); i.textContent='overflow'; t.appendChild(i); }
+  });
+}
+
+/* ===== present ===== */
+let cur=null, idx=0, notesOn=false;
+function startPresent(id,n){
+  const d=DECKS.find(x=>x.id===id); if(!d||!d.ready) return;
+  cur=d; idx=Math.max(0,Math.min(d.slides.length-1,n||0)); show('present'); resize(); draw();
+  try{ $('#hint').classList.add('show'); setTimeout(()=>$('#hint').classList.remove('show'),3500); }catch(e){}
+}
+function draw(){
+  const s=cur.slides[idx]; $('#stage').innerHTML=slideHtml(s,idx+1,cur.slides.length); fit($('#stage .sl'));
+  const nt=s.notes.map(x=>x.tn?'<h4>Trainer notes</h4>'+x.html:x.html).join('');
+  $('#notes').innerHTML=nt?nt:'<h4>Notes</h4><p style="opacity:.6">No notes for this slide.</p>';
+  $('#notes').classList.toggle('hide',!notesOn);
+  history.replaceState(null,'','#/p/'+encodeURIComponent(cur.id)+'/'+idx);
+}
+function go(d){ const n=idx+d; if(n<0||n>=cur.slides.length) return; idx=n; draw(); }
+function resize(){ const k=Math.min(innerWidth/1920,innerHeight/1080); const st=$('#stage'); st.style.transform='scale('+k+')'; st.style.left=((innerWidth-1920*k)/2)+'px'; st.style.top=((innerHeight-1080*k)/2)+'px'; }
+function exitPresent(){ if(document.fullscreenElement) document.exitFullscreen(); cur=null; history.replaceState(null,'','#/'); pickerView(); }
+function toggleFull(){ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); }
+function toggleNotes(){ notesOn=!notesOn; $('#notes').classList.toggle('hide',!notesOn); }
+addEventListener('resize',()=>{ if(cur) resize(); });
+addEventListener('keydown',e=>{
+  if(!cur){ return; }
+  const k=e.key;
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){ e.preventDefault(); go(1); }
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){ e.preventDefault(); go(-1); }
+  else if(k==='Home'){ idx=0; draw(); } else if(k==='End'){ idx=cur.slides.length-1; draw(); }
+  else if(k==='n'||k==='N') toggleNotes();
+  else if(k==='f'||k==='F') toggleFull();
+  else if(k==='Escape') exitPresent();
+});
+$('#hit').addEventListener('click',e=>{ go(e.clientX<innerWidth*0.3?-1:1); });
+let tx=null; $('#hit').addEventListener('touchstart',e=>{ tx=e.touches[0].clientX; },{passive:true});
+$('#hit').addEventListener('touchend',e=>{ if(tx===null) return; const dx=e.changedTouches[0].clientX-tx; tx=null; if(Math.abs(dx)>50){ go(dx<0?1:-1); e.preventDefault(); } });
+$('#bPrev').onclick=()=>go(-1); $('#bNext').onclick=()=>go(1); $('#bNotes').onclick=toggleNotes; $('#bFull').onclick=toggleFull; $('#bExit').onclick=exitPresent;
+$('#bPrint').onclick=()=>printDeck(cur.id);
+
+/* ===== print / PDF ===== */
+function printDeck(id){
+  const d=DECKS.find(x=>x.id===id); if(!d||!d.ready) return;
+  const pa=$('#printarea'); pa.innerHTML=d.slides.map((s,i)=>'<div class="pg">'+slideHtml(s,i+1,d.slides.length)+'</div>').join('');
+  document.body.classList.add('printing'); pa.style.display='block';
+  pa.querySelectorAll('.sl').forEach(fit);
+  const done=()=>{ document.body.classList.remove('printing'); pa.style.display=''; pa.innerHTML=''; removeEventListener('afterprint',done); };
+  addEventListener('afterprint',done);
+  const imgs=[...pa.querySelectorAll('img')]; Promise.all(imgs.map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r;}))).then(()=>setTimeout(()=>window.print(),150));
+}
+
+/* ===== wiring ===== */
+$('#list').addEventListener('click',e=>{
+  const p=e.target.closest('[data-p]'), pr=e.target.closest('[data-pr]');
+  if(p) startPresent(p.dataset.p,0); else if(pr) printDeck(pr.dataset.pr);
+});
+$('#rvlist').addEventListener('click',e=>{ const t=e.target.closest('.th'); if(t) startPresent(t.dataset.d,+t.dataset.n); });
+$('#q').addEventListener('input',pickerView);
+$('#rvBtn').onclick=()=>{ history.replaceState(null,'','#/review'); reviewView(); };
+$('#rvBack').onclick=()=>{ history.replaceState(null,'','#/'); pickerView(); };
+$('#outBtn').onclick=()=>{ try{ localStorage.removeItem('rx_tkey'); }catch(e){} KEY=''; show('gate'); $('#key').value=''; };
+async function tryKey(k){
+  $('#gerr').textContent=''; $('#go').disabled=true;
+  KEY=k;
+  try{
+    const ok=await load();
+    if(!ok){ $('#gerr').textContent='That passcode did not work.'; try{ localStorage.removeItem('rx_tkey'); }catch(e){} show('gate'); }
+    else { try{ localStorage.setItem('rx_tkey',k); }catch(e){} route(); }
+  }catch(e){ $('#gerr').textContent='Could not reach the sheet. Check the connection and try again.'; show('gate'); }
+  $('#go').disabled=false;
+}
+$('#go').onclick=()=>{ const k=$('#key').value.trim(); if(k) tryKey(k); };
+$('#key').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#go').click(); });
+function route(){
+  const h=location.hash; let m;
+  if((m=h.match(/^#\/p\/([^/]+)\/(\d+)/))){ const id=decodeURIComponent(m[1]); if(DECKS.some(d=>d.id===id)) return startPresent(id,+m[2]); }
+  if(h==='#/review') return reviewView();
+  pickerView();
+}
+(async function init(){
+  if(DEMO){ await load(); route(); return; }
+  let k=''; try{ k=localStorage.getItem('rx_tkey')||''; }catch(e){}
+  if(k) tryKey(k); else show('gate');
+})();
+</script>
+</body>
+</html>
