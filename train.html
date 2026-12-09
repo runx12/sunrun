@@ -9,40 +9,40 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;background:#111;color:#111;-webkit-text-size-adjust:100%}
+body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;background:#1B2B4B;color:#1B2B4B;-webkit-text-size-adjust:100%}
 button{font:inherit;cursor:pointer}
 .hide{display:none!important}
 
 /* ---------- gate / picker / review (normal pages) ---------- */
-.page{min-height:100%;background:#f4f3ef;padding:20px 16px 60px}
+.page{min-height:100%;background:#FFFBF0 linear-gradient(180deg,#CFE0FA 0,#E6EEF3 140px,#FFFBF0 360px) no-repeat;padding:20px 16px 60px}
 .wrap{max-width:900px;margin:0 auto}
 .top{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
 .top img{height:22px}
-.top h1{font-size:22px;font-weight:700;flex:1}
-.btn{background:#111;color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:15px;font-weight:600}
-.btn.alt{background:#fff;color:#111;border:1px solid #bbb}
+.top h1{font-size:22px;font-weight:700;flex:1;color:#1B2B4B}
+.btn{background:#1B2B4B;color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:15px;font-weight:600}
+.btn.alt{background:#fff;color:#1B2B4B;border:1px solid #B9C9E4}
 .btn.sm{padding:6px 11px;font-size:13px}
-input.tx{width:100%;padding:12px;font-size:17px;border:1px solid #bbb;border-radius:8px;background:#fff}
-.gate{max-width:380px;margin:12vh auto 0;background:#fff;border-radius:14px;padding:26px;box-shadow:0 2px 14px #0002}
+input.tx{width:100%;padding:12px;font-size:17px;border:1px solid #B9C9E4;border-radius:8px;background:#fff}
+.gate{max-width:380px;margin:12vh auto 0;background:#fff;border-radius:16px;padding:26px;box-shadow:0 4px 22px #1B2B4B22;border-top:5px solid #E8890C}
 .gate h1{font-size:22px;margin-bottom:6px}
-.gate p{color:#555;font-size:15px;margin-bottom:14px}
+.gate p{color:#44546F;font-size:15px;margin-bottom:14px}
 .err{color:#b00020;font-size:14px;margin-top:10px;min-height:18px}
 .banner{background:#fff3cd;border:1px solid #e6c860;border-radius:8px;padding:9px 12px;font-size:14px;margin-bottom:14px}
-.sec{margin:22px 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#666;font-weight:700}
-.row{display:flex;align-items:center;gap:10px;background:#fff;border-radius:10px;padding:12px 14px;margin-bottom:7px}
+.sec{margin:22px 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#44546F;font-weight:700}
+.row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E1E9F5;border-radius:12px;padding:12px 14px;margin-bottom:7px}
 .row .t{flex:1;font-size:17px;font-weight:600}
-.row .t small{display:block;font-weight:400;color:#777;font-size:13px;margin-top:2px}
+.row .t small{display:block;font-weight:400;color:#5B6B86;font-size:13px;margin-top:2px}
 .row.soon{opacity:.5}
 .tabs{display:flex;gap:8px;margin-bottom:10px}
-.grp{background:#fff;border-radius:12px;padding:14px;margin-bottom:18px}
+.grp{background:#fff;border:1px solid #E1E9F5;border-radius:14px;padding:14px;margin-bottom:18px}
 .grp h2{font-size:18px;margin-bottom:2px}
 .grp .meta{font-size:13px;color:#777;margin-bottom:10px}
 .thumbs{display:flex;flex-wrap:wrap;gap:10px}
 .th{position:relative;width:224px;height:126px;border:1px solid #ccc;border-radius:4px;overflow:hidden;background:#fff;cursor:pointer}
 .th .sc{position:absolute;left:0;top:0;width:1920px;height:1080px;transform:scale(.11667);transform-origin:0 0;pointer-events:none}
-.th>b{position:absolute;right:4px;bottom:3px;background:#111;color:#fff;font-size:11px;padding:1px 6px;border-radius:9px;z-index:2}
+.th>b{position:absolute;right:4px;bottom:3px;background:#1B2B4B;color:#fff;font-size:11px;padding:1px 6px;border-radius:9px;z-index:2}
 .th>i{position:absolute;left:4px;top:3px;background:#b00020;color:#fff;font-size:11px;padding:1px 6px;border-radius:9px;font-style:normal;z-index:2}
-.th.auto{outline:2px solid #e0a800}
+.th.auto{outline:2px solid #E8890C}
 .legend{font-size:13px;color:#555;margin-bottom:14px}
 
 /* ---------- slide (1920x1080 logical) ---------- */
@@ -183,8 +183,8 @@ input.tx{width:100%;padding:12px;font-size:17px;border:1px solid #bbb;border-rad
 #present{position:fixed;inset:0;background:#000;z-index:50;overflow:hidden;user-select:none}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
 #hit{position:absolute;inset:0;z-index:3}
-#notes{position:absolute;left:0;right:0;bottom:0;max-height:42%;overflow:auto;background:#111e;color:#f0f0f0;padding:16px 24px 20px;font-size:22px;line-height:1.4;z-index:6;border-top:3px solid #0e8f8f}
-#notes h4{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#7fd6d6;margin-bottom:6px}
+#notes{position:absolute;left:0;right:0;bottom:0;max-height:42%;overflow:auto;background:#1B2B4Bee;color:#f0f0f0;padding:16px 24px 20px;font-size:22px;line-height:1.4;z-index:6;border-top:3px solid #E8890C}
+#notes h4{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#FFD98A;margin-bottom:6px}
 #notes p{margin-bottom:.6em}#notes ul,#notes ol{padding-left:1.2em;margin-bottom:.6em}
 #hint{position:absolute;right:14px;top:12px;z-index:7;display:flex;gap:6px;opacity:0;transition:opacity .25s}
 #present:hover #hint,#hint.show{opacity:1}
@@ -218,7 +218,7 @@ input.tx{width:100%;padding:12px;font-size:17px;border:1px solid #bbb;border-rad
 <div id="picker" class="page hide"><div class="wrap">
   <div class="top"><img src="logo-runx.svg" alt="RunX"><h1>Trainer presenter</h1>
     <button class="btn alt sm" id="rvBtn">Review slides</button>
-    <button class="btn alt sm" id="outBtn">Lock</button></div>
+    <button class="btn alt sm" id="outBtn">Sign out</button></div>
   <div id="banner" class="banner hide"></div>
   <input id="q" class="tx" placeholder="Search lessons" style="margin-bottom:6px">
   <div id="list"></div>
@@ -574,7 +574,7 @@ function pickerView(){
   const q=normT($('#q').value); let h='', lastG='', lastS='';
   DECKS.forEach((d,i)=>{
     if(q && normT(d.L.title+' '+d.L.section).indexOf(q)<0) return;
-    if(d.group!==lastG){ lastG=d.group; lastS=''; if(d.group!=='Lessons') h+='<div class="sec" style="color:#0e8f8f;font-size:14px;margin-top:30px">'+esc(d.group)+'</div>'; }
+    if(d.group!==lastG){ lastG=d.group; lastS=''; if(d.group!=='Lessons') h+='<div class="sec" style="color:#B45F06;font-size:14px;margin-top:30px">'+esc(d.group)+'</div>'; }
     if(d.L.section!==lastS){ lastS=d.L.section; h+='<div class="sec">'+esc(d.L.section)+'</div>'; }
     h+='<div class="row'+(d.ready?'':' soon')+'"><div class="t">'+esc(d.L.title)+'<small>'+(d.ready?d.slides.length+' slides':'Coming soon')+'</small></div>'+
        (d.ready?'<button class="btn sm" data-p="'+esc(d.id)+'">Present</button><button class="btn alt sm" data-pr="'+esc(d.id)+'">Print</button>':'')+'</div>';
@@ -651,7 +651,7 @@ $('#rvlist').addEventListener('click',e=>{ const t=e.target.closest('.th'); if(t
 $('#q').addEventListener('input',pickerView);
 $('#rvBtn').onclick=()=>{ history.replaceState(null,'','#/review'); reviewView(); };
 $('#rvBack').onclick=()=>{ history.replaceState(null,'','#/'); pickerView(); };
-$('#outBtn').onclick=()=>{ try{ localStorage.removeItem('rx_tkey'); }catch(e){} KEY=''; show('gate'); $('#key').value=''; };
+$('#outBtn').onclick=()=>{ try{ localStorage.removeItem('rx_tkey'); localStorage.removeItem('rx_tr_cache'); }catch(e){} KEY=''; show('gate'); $('#key').value=''; };
 async function tryKey(k){
   $('#gerr').textContent=''; $('#go').disabled=true;
   KEY=k;
