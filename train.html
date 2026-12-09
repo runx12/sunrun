@@ -45,6 +45,33 @@ input.tx{width:100%;padding:12px;font-size:17px;border:1px solid #B9C9E4;border-
 .th.auto{outline:2px solid #E8890C}
 .legend{font-size:13px;color:#555;margin-bottom:14px}
 
+
+/* ---------- builder ---------- */
+.bc{background:#fff;border:1px solid #E1E9F5;border-radius:14px;padding:18px;margin-bottom:16px}
+.bc h2{font-size:18px;margin-bottom:4px}
+.bc .hint{font-size:13px;color:#5B6B86;margin-bottom:12px}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:13px;font-weight:700;color:#44546F;margin-bottom:4px}
+.fld label i{font-style:normal;font-weight:400;color:#8190A8}
+.fld input[type=text],.fld textarea{width:100%;padding:10px 12px;font:inherit;font-size:16px;border:1px solid #B9C9E4;border-radius:8px;background:#fff;color:#1B2B4B}
+.fld textarea{min-height:84px;resize:vertical;line-height:1.4}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.row2{grid-template-columns:1fr}}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.opt{border:2px solid #D3DEEF;border-radius:10px;background:#fff;padding:9px 11px;text-align:left;color:#1B2B4B}
+.opt b{display:block;font-size:14px}.opt small{font-size:12px;color:#5B6B86}
+.opt.on{border-color:#E8890C;background:#FFF4E2}
+.sw{display:flex;gap:4px;margin-bottom:6px}.sw span{width:22px;height:22px;border-radius:50%;border:1px solid #0002}
+.shead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.shead b{flex:1;font-size:15px;color:#E8890C;text-transform:uppercase;letter-spacing:.06em}
+.mini{background:#fff;border:1px solid #B9C9E4;border-radius:6px;padding:4px 9px;font-size:13px;color:#1B2B4B}
+.sub{border-left:4px solid #CFE0FA;padding:6px 0 2px 12px;margin-bottom:12px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;margin:4px 0 10px}
+.fname{font-size:13px;color:#2C7A3F;margin-top:4px}
+#bvMsg{margin-top:10px;font-size:15px}
+#bvMsg.err{color:#b00020}#bvMsg.ok{color:#2C7A3F;font-weight:700}
+.pv{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+
 /* ---------- slide (1920x1080 logical) ---------- */
 .sl{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#fff;color:#111;overflow:hidden;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
 .sl .bar{position:absolute;left:0;top:0;width:24px;height:1080px;background:#0e8f8f}
@@ -217,11 +244,18 @@ input.tx{width:100%;padding:12px;font-size:17px;border:1px solid #B9C9E4;border-
 
 <div id="picker" class="page hide"><div class="wrap">
   <div class="top"><img src="logo-runx.svg" alt="RunX"><h1>Trainer presenter</h1>
+    <button class="btn sm" id="newBtn" style="background:#E8890C">+ New training</button>
     <button class="btn alt sm" id="rvBtn">Review slides</button>
     <button class="btn alt sm" id="outBtn">Sign out</button></div>
   <div id="banner" class="banner hide"></div>
   <input id="q" class="tx" placeholder="Search lessons" style="margin-bottom:6px">
   <div id="list"></div>
+</div></div>
+
+<div id="builder" class="page hide"><div class="wrap" style="max-width:860px">
+  <div class="top"><img src="logo-runx.svg" alt="RunX"><h1>New training</h1>
+    <button class="btn alt sm" id="bvBack">Cancel</button></div>
+  <div id="bvroot"></div>
 </div></div>
 
 <div id="review" class="page hide"><div class="wrap" style="max-width:1000px">
@@ -545,7 +579,7 @@ function rebuild(){
     const secOrder=[]; rows.forEach(L=>{ if(secOrder.indexOf(L.section)<0) secOrder.push(L.section); });
     secOrder.forEach(sn=>{
       rows.filter(L=>L.section===sn).sort((a,b)=>a.order-b.order).forEach(L=>{
-        const d={id:keyOf(g,L),group:label,L:L,ready:L.status==='ready'&&String(L.content||'').trim()!==''};
+        const d={id:keyOf(g,L),group:label,L:L,ready:(L.status==='ready'||L.status==='pending')&&String(L.content||'').trim()!=='',pending:L.status==='pending'};
         d.slides=d.ready?(g==='A'?buildAdvanced(L):buildSlides(L)):[];
         DECKS.push(d);
       });
@@ -567,7 +601,7 @@ async function load(){
 }
 
 /* ===== views ===== */
-function show(id){ ['gate','picker','review','present'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id)); document.body.style.overflow=id==='present'?'hidden':'auto'; }
+function show(id){ ['gate','picker','review','present','builder'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id)); document.body.style.overflow=id==='present'?'hidden':'auto'; }
 function pickerView(){
   show('picker');
   const b=$('#banner'); if(FROM_CACHE){ b.textContent='Offline copy saved '+FROM_CACHE+'. Text only; images need a connection (use Print to PDF as a backup).'; b.classList.remove('hide'); } else b.classList.add('hide');
@@ -576,7 +610,7 @@ function pickerView(){
     if(q && normT(d.L.title+' '+d.L.section).indexOf(q)<0) return;
     if(d.group!==lastG){ lastG=d.group; lastS=''; if(d.group!=='Lessons') h+='<div class="sec" style="color:#B45F06;font-size:14px;margin-top:30px">'+esc(d.group)+'</div>'; }
     if(d.L.section!==lastS){ lastS=d.L.section; h+='<div class="sec">'+esc(d.L.section)+'</div>'; }
-    h+='<div class="row'+(d.ready?'':' soon')+'"><div class="t">'+esc(d.L.title)+'<small>'+(d.ready?d.slides.length+' slides':'Coming soon')+'</small></div>'+
+    h+='<div class="row'+(d.ready?'':' soon')+'"><div class="t">'+esc(d.L.title)+'<small>'+(d.ready?d.slides.length+' slides'+(d.pending?' \u00b7 <b style="color:#B45F06">Awaiting approval</b>'+(d.L.by?' \u00b7 by '+esc(d.L.by):''):''):'Coming soon')+'</small></div>'+
        (d.ready?'<button class="btn sm" data-p="'+esc(d.id)+'">Present</button><button class="btn alt sm" data-pr="'+esc(d.id)+'">Print</button>':'')+'</div>';
   });
   $('#list').innerHTML=h||'<p style="color:#777;margin-top:20px">Nothing matches.</p>';
@@ -597,8 +631,9 @@ function reviewView(){
 
 /* ===== present ===== */
 let cur=null, idx=0, notesOn=false;
+function getDeck(id){ return id==='__draft'?DRAFT_DECK:DECKS.find(x=>x.id===id); }
 function startPresent(id,n){
-  const d=DECKS.find(x=>x.id===id); if(!d||!d.ready) return;
+  const d=getDeck(id); if(!d||!d.ready) return;
   cur=d; idx=Math.max(0,Math.min(d.slides.length-1,n||0)); show('present'); resize(); draw();
   try{ $('#hint').classList.add('show'); setTimeout(()=>$('#hint').classList.remove('show'),3500); }catch(e){}
 }
@@ -607,11 +642,11 @@ function draw(){
   const nt=s.notes.map(x=>x.tn?'<h4>Trainer notes</h4>'+x.html:x.html).join('');
   $('#notes').innerHTML=nt?nt:'<h4>Notes</h4><p style="opacity:.6">No notes for this slide.</p>';
   $('#notes').classList.toggle('hide',!notesOn);
-  history.replaceState(null,'','#/p/'+encodeURIComponent(cur.id)+'/'+idx);
+  if(cur.id!=='__draft') history.replaceState(null,'','#/p/'+encodeURIComponent(cur.id)+'/'+idx);
 }
 function go(d){ const n=idx+d; if(n<0||n>=cur.slides.length) return; idx=n; draw(); }
 function resize(){ const k=Math.min(innerWidth/1920,innerHeight/1080); const st=$('#stage'); st.style.transform='scale('+k+')'; st.style.left=((innerWidth-1920*k)/2)+'px'; st.style.top=((innerHeight-1080*k)/2)+'px'; }
-function exitPresent(){ if(document.fullscreenElement) document.exitFullscreen(); cur=null; history.replaceState(null,'','#/'); pickerView(); }
+function exitPresent(){ if(document.fullscreenElement) document.exitFullscreen(); const fb=cur&&cur.id==='__draft'; cur=null; if(fb){ history.replaceState(null,'','#/new'); builderView(); return; } history.replaceState(null,'','#/'); pickerView(); }
 function toggleFull(){ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); }
 function toggleNotes(){ notesOn=!notesOn; $('#notes').classList.toggle('hide',!notesOn); }
 addEventListener('resize',()=>{ if(cur) resize(); });
@@ -633,7 +668,7 @@ $('#bPrint').onclick=()=>printDeck(cur.id);
 
 /* ===== print / PDF ===== */
 function printDeck(id){
-  const d=DECKS.find(x=>x.id===id); if(!d||!d.ready) return;
+  const d=getDeck(id); if(!d||!d.ready) return;
   const pa=$('#printarea'); pa.innerHTML=d.slides.map((s,i)=>'<div class="pg">'+slideHtml(s,i+1,d.slides.length)+'</div>').join('');
   document.body.classList.add('printing'); pa.style.display='block';
   pa.querySelectorAll('.sl').forEach(fit);
@@ -641,6 +676,165 @@ function printDeck(id){
   addEventListener('afterprint',done);
   const imgs=[...pa.querySelectorAll('img')]; Promise.all(imgs.map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r;}))).then(()=>setTimeout(()=>window.print(),150));
 }
+
+
+/* ===== builder: leaders create a training; it is submitted as Pending ===== */
+const LAYOUTS=[['standard','Bullets','A title and a list'],['split','Photo + text','Text on the left, photo on the right'],['cards','Cards','Each line becomes a card'],['columns','Columns','Compare two or three lists'],['timeline','Timeline','Steps from left to right'],['statement','Statement','Bold message on a color']];
+const THEME_OPTS=[['sky','Sky','#FFFBF0','#E8890C','#1B2B4B'],['plum-coral','Plum & coral','#FBF7F4','#E8735A','#2B1E3A'],['navy-amber','Navy & amber','#0F2238','#F6B935','#EEF2F6']];
+let B=null, DRAFT_DECK=null, bvTimer=null;
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+function newSlide(){ return {title:'',eyebrow:'',layout:'standard',intro:'',items:'',numbered:false,photo:null,cols:[{h:'',items:''},{h:'',items:''}],steps:[{label:'',title:'',desc:''},{label:'',title:'',desc:''},{label:'',title:'',desc:''}],notes:''}; }
+function newB(){ return {title:'',section:'',by:'',theme:'sky',sub:'',cover:null,notes:'',slides:[newSlide()],sid:uid()}; }
+function saveDraft(){ try{ const c=JSON.parse(JSON.stringify(B,(k,v)=>(k==='photo'||k==='cover')?null:v)); localStorage.setItem('rx_bdraft',JSON.stringify(c)); }catch(e){} }
+function builderView(){
+  if(!B){ let d=null; try{ d=JSON.parse(localStorage.getItem('rx_bdraft')||'null'); }catch(e){}
+    B=d&&d.slides&&d.slides.length?Object.assign(newB(),d):newB(); B.restored=!!d; }
+  show('builder'); renderB();
+}
+const eh=v=>esc(v==null?'':v);
+function renderB(){
+  const y=window.scrollY;
+  const secs=[...new Set(DECKS.filter(d=>d.group==='Advanced trainings').map(d=>d.L.section))].filter(x=>x!=='Guide');
+  let h='';
+  if(B.restored) h+='<div class="banner">We restored your last draft. Photos need to be added again. <button class="mini" data-a="fresh">Start over</button></div>';
+  h+='<div class="bc"><h2>About this training</h2><div class="hint">This info goes on the cover slide.</div>'+
+   '<div class="row2"><div class="fld"><label>Training title</label><input type="text" data-f="title" value="'+eh(B.title)+'" placeholder="Example: Avoiding Cancels"></div>'+
+   '<div class="fld"><label>Group <i>(small label above the title)</i></label><input type="text" data-f="section" list="bvsec" value="'+eh(B.section)+'" placeholder="Example: Sticky Accounts"><datalist id="bvsec">'+secs.map(x=>'<option value="'+eh(x)+'">').join('')+'</datalist></div></div>'+
+   '<div class="row2"><div class="fld"><label>One line under the title <i>(optional)</i></label><input type="text" data-f="sub" value="'+eh(B.sub)+'"></div>'+
+   '<div class="fld"><label>Your name</label><input type="text" data-f="by" value="'+eh(B.by)+'"></div></div>'+
+   '<div class="fld"><label>Look</label><div class="opts">'+THEME_OPTS.map(t=>'<button class="opt'+(B.theme===t[0]?' on':'')+'" data-a="theme" data-v="'+t[0]+'"><div class="sw"><span style="background:'+t[2]+'"></span><span style="background:'+t[3]+'"></span><span style="background:'+t[4]+'"></span></div><b>'+t[1]+'</b></button>').join('')+'</div></div>'+
+   '<div class="fld"><label>Cover photo <i>(optional)</i></label><input type="file" accept="image/*" data-photo="cover">'+(B.cover?'<div class="fname">Added: '+eh(B.cover.name)+'</div>':'')+'</div></div>';
+  B.slides.forEach((s,i)=>{
+    h+='<div class="bc"><div class="shead"><b>Slide '+(i+1)+'</b>'+
+      '<button class="mini" data-a="up" data-i="'+i+'"'+(i===0?' disabled':'')+'>&uarr;</button><button class="mini" data-a="down" data-i="'+i+'"'+(i===B.slides.length-1?' disabled':'')+'>&darr;</button>'+
+      (B.slides.length>1?'<button class="mini" data-a="del" data-i="'+i+'">Delete</button>':'')+'</div>'+
+      '<div class="row2"><div class="fld"><label>Slide title</label><input type="text" data-f="s.'+i+'.title" value="'+eh(s.title)+'"></div>'+
+      '<div class="fld"><label>Small label above the title <i>(optional)</i></label><input type="text" data-f="s.'+i+'.eyebrow" value="'+eh(s.eyebrow)+'" placeholder="Example: Why it matters"></div></div>'+
+      '<div class="fld"><label>Layout</label><div class="opts">'+LAYOUTS.map(l=>'<button class="opt'+(s.layout===l[0]?' on':'')+'" data-a="layout" data-i="'+i+'" data-v="'+l[0]+'"><b>'+l[1]+'</b><small>'+l[2]+'</small></button>').join('')+'</div></div>'+
+      '<div class="fld"><label>One sentence above the content <i>(optional)</i></label><textarea data-f="s.'+i+'.intro" style="min-height:52px"></textarea></div>';
+    const ta=(path,lab,val,ph)=>'<div class="fld"><label>'+lab+'</label><textarea data-f="'+path+'" placeholder="'+eh(ph||'')+'">'+eh(val)+'</textarea></div>';
+    if(s.layout==='columns'){
+      s.cols.forEach((c,j)=>{ h+='<div class="sub"><div class="fld"><label>Column '+(j+1)+' heading'+(j===s.cols.length-1&&s.cols.length>1?' <i>(the last column is highlighted)</i>':'')+'</label><input type="text" data-f="s.'+i+'.cols.'+j+'.h" value="'+eh(c.h)+'"></div>'+
+        ta('s.'+i+'.cols.'+j+'.items','One item per line',c.items)+(s.cols.length>2?'<button class="mini" data-a="delcol" data-i="'+i+'" data-j="'+j+'">Remove column</button>':'')+'</div>'; });
+      if(s.cols.length<3) h+='<button class="mini" data-a="addcol" data-i="'+i+'" style="margin-bottom:12px">+ Add a third column</button>';
+    } else if(s.layout==='timeline'){
+      s.steps.forEach((st,j)=>{ h+='<div class="sub"><div class="row2"><div class="fld"><label>Step '+(j+1)+' label</label><input type="text" data-f="s.'+i+'.steps.'+j+'.label" value="'+eh(st.label)+'" placeholder="Example: Day of the cancel"></div>'+
+        '<div class="fld"><label>Bold line</label><input type="text" data-f="s.'+i+'.steps.'+j+'.title" value="'+eh(st.title)+'"></div></div>'+
+        ta('s.'+i+'.steps.'+j+'.desc','Details <i>(one per line)</i>',st.desc)+(s.steps.length>2?'<button class="mini" data-a="delstep" data-i="'+i+'" data-j="'+j+'">Remove step</button>':'')+'</div>'; });
+      if(s.steps.length<4) h+='<button class="mini" data-a="addstep" data-i="'+i+'" style="margin-bottom:12px">+ Add a step</button>';
+    } else {
+      h+=ta('s.'+i+'.items',s.layout==='cards'?'One card per line':s.layout==='statement'?'One message per line':'One point per line',s.items);
+      if(s.layout!=='statement') h+='<label class="chk"><input type="checkbox" data-f="s.'+i+'.numbered"'+(s.numbered?' checked':'')+'> Number the lines</label>';
+      if(s.layout==='split') h+='<div class="fld"><label>Photo for the right side</label><input type="file" accept="image/*" data-photo="s.'+i+'">'+(s.photo?'<div class="fname">Added: '+eh(s.photo.name)+'</div>':'')+'</div>';
+    }
+    h+='<div class="fld"><label>Speaker notes <i>(optional; only trainers see these)</i></label><textarea data-f="s.'+i+'.notes" style="min-height:60px"></textarea></div></div>';
+  });
+  h+='<button class="btn alt" data-a="add" style="margin-bottom:16px">+ Add a slide</button>';
+  h+='<div class="bc"><h2>Preview</h2><div class="hint">Your slides, as trainers will see them. Click one to present from there.</div><button class="btn alt sm" data-a="pv">Refresh preview</button><div class="pv" id="bvPrev"></div></div>';
+  h+='<div class="bc"><h2>Submit</h2><div class="hint">This goes to the training team for approval. You\'ll be able to preview it on the trainer site as <b>Awaiting approval</b> right away.</div><button class="btn" data-a="submit" id="bvSubmit">Submit for approval</button><div id="bvMsg"></div></div>';
+  $('#bvroot').innerHTML=h;
+  // fill textareas that hold values (set via property so line breaks survive)
+  B.slides.forEach((s,i)=>{ const q=p=>document.querySelector('[data-f="'+p+'"]'); const t=q('s.'+i+'.intro'); if(t) t.value=s.intro; const n=q('s.'+i+'.notes'); if(n) n.value=s.notes; });
+  window.scrollTo(0,y); refreshPrev();
+}
+function setPath(o,path,val){ const p=path.split('.'); let t=o; for(let i=0;i<p.length-1;i++) t=t[p[i]==='s'?'slides':p[i]]; t[p[p.length-1]]=val; }
+function fixPath(p){ return p.replace(/^s\./,'slides.'); }
+function setField(path,val){ const p=fixPath(path).split('.'); let t=B; for(let i=0;i<p.length-1;i++) t=t[p[i]]; t[p[p.length-1]]=val; }
+const cleanLine=l=>String(l).replace(/^\s*(?:[-•*#>\[\]!]+\s*|\d+[.)]\s+)/,'').replace(/\]\s*$/,'').trim();
+const bLines=t=>String(t||'').split(/\n/).map(cleanLine).filter(x=>x&&!/^-{3,}$/.test(x));
+const bPara=t=>bLines(t).join(' ');
+function composeContent(mode){
+  const ref=(ph,key)=>ph?(mode==='preview'?ph.url:'{{img:'+key+'}}'):'';
+  let out=bPara(B.sub)?bPara(B.sub)+'\n\n':'';
+  B.slides.forEach((s,i)=>{
+    if(!s.title.trim()) return;
+    let o='## '+cleanLine(s.title)+'\n';
+    if(s.eyebrow.trim()) o+='[eyebrow: '+cleanLine(s.eyebrow)+']\n';
+    if(s.layout==='split'){ const r=ref(s.photo,'s'+i); o+='[layout: split'+(r?' '+r:'')+']\n'; } else if(s.layout!=='standard') o+='[layout: '+s.layout+']\n';
+    o+='\n'; const it=bPara(s.intro); if(it) o+=it+'\n\n';
+    if(s.layout==='columns'){ s.cols.forEach((c,j)=>{ const ls=bLines(c.items); if(!ls.length&&!c.h.trim()) return; o+='### '+(cleanLine(c.h)||'Column '+(j+1))+'\n\n'+ls.map(l=>'- '+l).join('\n')+'\n\n'; }); }
+    else if(s.layout==='timeline'){ s.steps.forEach((st,j)=>{ const ds=bLines(st.desc); if(!st.label.trim()&&!st.title.trim()&&!ds.length) return;
+      o+='### '+(cleanLine(st.label)||'Step '+(j+1))+'\n\n'; if(st.title.trim()) o+='**'+cleanLine(st.title).replace(/\*/g,'')+'**\n\n';
+      if(ds.length>1) o+=ds.map(l=>'- '+l).join('\n')+'\n\n'; else if(ds.length) o+=ds[0]+'\n\n'; }); }
+    else { const ls=bLines(s.items); o+=ls.map((l,k)=>(s.numbered&&s.layout!=='statement'?(k+1)+'. ':'- ')+l).join('\n')+'\n'; }
+    out+=o.trimEnd()+'\n\n';
+  });
+  return out.trim();
+}
+function composeNotes(){
+  let o=B.notes&&B.notes.trim()?B.notes.trim()+'\n\n':'';
+  B.slides.forEach(s=>{ if(s.title.trim()&&s.notes.trim()) o+='## '+cleanLine(s.title)+'\n\n'+s.notes.trim()+'\n\n'; });
+  return o.trim();
+}
+function draftRow(){ return {section:B.section.trim()||'Draft',order:0,title:B.title.trim()||'Untitled training',status:'ready',theme:B.theme,cover:B.cover?B.cover.url:'',content:composeContent('preview'),notes:composeNotes()}; }
+function refreshPrev(){
+  const box=$('#bvPrev'); if(!box) return;
+  const L=draftRow(); const sl=buildAdvanced(L);
+  DRAFT_DECK={id:'__draft',L:L,slides:sl,ready:true,group:'Draft'};
+  box.innerHTML=sl.map((x,i)=>'<div class="th" data-n="'+i+'"><div class="sc">'+slideHtml(x,i+1,sl.length)+'</div><b>'+(i+1)+'</b></div>').join('');
+  box.querySelectorAll('.th').forEach(t=>{ if(fit(t.querySelector('.sl'))){ const i=document.createElement('i'); i.textContent='too much text'; t.appendChild(i); } });
+}
+function validateB(){
+  const e=[]; if(!B.title.trim()) e.push('Add a training title.'); if(!B.by.trim()) e.push('Add your name.');
+  const real=B.slides.filter(s=>s.title.trim()); if(!real.length) e.push('Give at least one slide a title.');
+  B.slides.forEach((s,i)=>{ if(!s.title.trim()) return; const n='Slide '+(i+1)+': ';
+    if(s.layout==='split'&&!s.photo) e.push(n+'add a photo, or pick another layout.');
+    if(s.layout==='columns'&&s.cols.filter(c=>bLines(c.items).length).length<2) e.push(n+'columns need text in at least two columns.');
+    if(s.layout==='timeline'&&s.steps.filter(t=>t.label.trim()||t.title.trim()).length<2) e.push(n+'a timeline needs at least two steps.');
+    if((s.layout==='standard'||s.layout==='split'||s.layout==='cards'||s.layout==='statement')&&!bLines(s.items).length&&!bPara(s.intro)) e.push(n+'add some text.'); });
+  return e;
+}
+function resizeB64(file,maxW){ return new Promise((res,rej)=>{ const img=new Image(); img.onload=()=>{ const k=Math.min(1,maxW/img.width); const c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height); c.toBlob(b=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result.split(',')[1]); fr.onerror=rej; fr.readAsDataURL(b); },'image/jpeg',0.85); URL.revokeObjectURL(img.src); }; img.onerror=rej; img.src=URL.createObjectURL(file); }); }
+async function submitB(){
+  const msg=$('#bvMsg'), btn=$('#bvSubmit'); msg.className=''; 
+  const errs=validateB(); if(errs.length){ msg.className='err'; msg.innerHTML=errs.map(esc).join('<br>'); return; }
+  btn.disabled=true; msg.textContent='Preparing photos…';
+  try{
+    const images=[]; if(B.cover) images.push({ref:'cover',b64:await resizeB64(B.cover.file,1920)});
+    for(let i=0;i<B.slides.length;i++){ const s=B.slides[i]; if(s.title.trim()&&s.layout==='split'&&s.photo) images.push({ref:'s'+i,b64:await resizeB64(s.photo.file,1600)}); }
+    msg.textContent='Submitting…';
+    const payload={action:'submitTraining',key:KEY,sid:B.sid,title:B.title.trim(),section:B.section.trim(),by:B.by.trim(),theme:B.theme,cover:B.cover?'{{img:cover}}':'',content:composeContent('submit'),notes:composeNotes(),images:images};
+    let j;
+    if(DEMO){ j={ok:true}; } else { const r=await fetch(APPS_SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}); j=await r.json(); }
+    if(j&&j.ok){
+      try{ localStorage.removeItem('rx_bdraft'); }catch(e){} B=null;
+      msg.className='ok'; msg.textContent='Submitted. Thank you!';
+      $('#bvroot').innerHTML='<div class="bc"><h2>Submitted</h2><p style="margin:8px 0 14px">Your training is with the training team. You can preview it now on the lesson list under <b>Awaiting approval</b>.</p><button class="btn" id="bvDone">Back to the lesson list</button></div>';
+      $('#bvDone').onclick=async()=>{ try{ await load(); }catch(e){} history.replaceState(null,'','#/'); pickerView(); };
+      return;
+    }
+    const why=j&&j.error; msg.className='err';
+    msg.textContent=why==='denied'?'The passcode changed. Sign out and sign in again, then submit.':why==='no-tab'?'The Advanced Trainings tab is missing from the sheet. Tell the training team.':why==='too-big'?'That is too much for one submission. Remove a few photos and try again.':'Something went wrong. Please try again.';
+  }catch(e){ msg.className='err'; msg.textContent='Could not reach the server. Check your connection and press Submit again. Your work is saved here.'; }
+  btn.disabled=false;
+}
+function bAction(a,el){
+  const i=+el.dataset.i, j=+el.dataset.j;
+  if(a==='theme'){ B.theme=el.dataset.v; }
+  else if(a==='layout'){ B.slides[i].layout=el.dataset.v; }
+  else if(a==='add'){ B.slides.push(newSlide()); }
+  else if(a==='del'){ B.slides.splice(i,1); }
+  else if(a==='up'){ if(i>0){ const t=B.slides[i]; B.slides[i]=B.slides[i-1]; B.slides[i-1]=t; } }
+  else if(a==='down'){ if(i<B.slides.length-1){ const t=B.slides[i]; B.slides[i]=B.slides[i+1]; B.slides[i+1]=t; } }
+  else if(a==='addcol'){ B.slides[i].cols.push({h:'',items:''}); }
+  else if(a==='delcol'){ B.slides[i].cols.splice(j,1); }
+  else if(a==='addstep'){ B.slides[i].steps.push({label:'',title:'',desc:''}); }
+  else if(a==='delstep'){ B.slides[i].steps.splice(j,1); }
+  else if(a==='fresh'){ if(confirm('Start over with a blank training?')){ try{ localStorage.removeItem('rx_bdraft'); }catch(e){} B=newB(); } else return; }
+  else if(a==='pv'){ refreshPrev(); return; }
+  else if(a==='submit'){ submitB(); return; }
+  B.restored=false; saveDraft(); renderB();
+}
+$('#bvroot').addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(b){ e.preventDefault(); bAction(b.dataset.a,b); return; }
+  const t=e.target.closest('#bvPrev .th'); if(t&&DRAFT_DECK){ window.__fromBuilder=true; startPresent('__draft',+t.dataset.n); } });
+$('#bvroot').addEventListener('input',e=>{ const f=e.target.dataset&&e.target.dataset.f; if(!f) return;
+  setField(f,e.target.type==='checkbox'?e.target.checked:e.target.value); B.restored=false; saveDraft(); clearTimeout(bvTimer); bvTimer=setTimeout(refreshPrev,700); });
+$('#bvroot').addEventListener('change',e=>{ const k=e.target.dataset&&e.target.dataset.photo; if(!k||!e.target.files[0]) return;
+  const file=e.target.files[0]; const ph={file:file,name:file.name,url:URL.createObjectURL(file)};
+  if(k==='cover') B.cover=ph; else B.slides[+k.split('.')[1]].photo=ph; renderB(); });
+$('#newBtn').onclick=()=>{ history.replaceState(null,'','#/new'); builderView(); };
+$('#bvBack').onclick=()=>{ history.replaceState(null,'','#/'); pickerView(); };
 
 /* ===== wiring ===== */
 $('#list').addEventListener('click',e=>{
@@ -668,6 +862,7 @@ function route(){
   const h=location.hash; let m;
   if((m=h.match(/^#\/p\/([^/]+)\/(\d+)/))){ const id=decodeURIComponent(m[1]); if(DECKS.some(d=>d.id===id)) return startPresent(id,+m[2]); }
   if(h==='#/review') return reviewView();
+  if(h==='#/new') return builderView();
   pickerView();
 }
 (async function init(){
