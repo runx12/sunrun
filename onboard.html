@@ -275,6 +275,7 @@ button.les:hover{background:rgba(170,221,221,.07)}
 .lesson{margin-top:22px}
 .lesson h3{font-family:var(--fd);font-weight:400;font-size:28px;letter-spacing:1px;color:var(--cy);margin:28px 0 8px;line-height:1}
 .lesson h3:first-child{margin-top:0}
+.lesson h4,.ii h4{font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--cy);margin:18px 0 6px}
 .lesson p{margin-bottom:12px}
 /* post-hire home */
 .hsec{margin-top:28px}
@@ -871,11 +872,12 @@ function lessonHtml(txt){
   const close = () => { if (list) { out += '</' + list + '>'; list = null; } };
   String(txt || '').replace(/\r/g, '').split('\n').map(x => x.trim()).forEach(x => {
     if (!x) { close(); return; }
+    if (/^-{3,}$/.test(x) || /^\[(eyebrow|layout):[^\]]*\]$/i.test(x)) { close(); return; }   // trainer-site marks: slide break, eyebrow, layout (ignored here)
     let m;
     if ((m = x.match(/^- (.*)$/))) { if (list !== 'ul') { close(); out += '<ul>'; list = 'ul'; } out += '<li>' + inl(m[1]) + '</li>'; return; }
     if ((m = x.match(/^\d+\. (.*)$/))) { if (list !== 'ol') { close(); out += '<ol>'; list = 'ol'; } out += '<li>' + inl(m[1]) + '</li>'; return; }
     close();
-    out += img(x) || (/^## /.test(x) ? '<h3>' + inl(x.slice(3)) + '</h3>' : /^! /.test(x) ? '<div class="warn">' + inl(x.slice(2)) + '</div>' : '<p>' + inl(x) + '</p>');
+    out += img(x) || (/^### /.test(x) ? '<h4>' + inl(x.slice(4)) + '</h4>' : /^## /.test(x) ? '<h3>' + inl(x.slice(3)) + '</h3>' : /^! /.test(x) ? '<div class="warn">' + inl(x.slice(2)) + '</div>' : '<p>' + inl(x) + '</p>');
   });
   close();
   return out;

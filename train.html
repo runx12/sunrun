@@ -144,6 +144,29 @@ input.tx{width:100%;padding:12px;font-size:17px;border:1px solid #bbb;border-rad
 .sl.adv.cover .big{font-size:132px;font-weight:800;line-height:1.02;letter-spacing:-.02em;color:var(--on-dark)}
 .sl.adv.cover .sub{font-size:48px;line-height:1.3;margin-top:36px;max-width:1300px;color:var(--on-dark);opacity:.92}
 
+
+/* themed lessons */
+.sl .cimg{position:absolute;inset:0;background-size:cover;background-position:center}
+.sl .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,10,30,.78),rgba(20,10,30,.2))}
+.sl.themed{background:var(--bgx);color:var(--body)}
+.sl.themed .bar{background:var(--accent)}
+.sl.themed .ttl{color:var(--ink)}
+.sl.themed ul li::marker,.sl.themed ol li::marker{color:var(--accent)}
+.sl.themed .h3{color:var(--accent-text)}
+.sl.themed .lead,.sl.themed .quote{color:var(--body)}
+.sl.themed .quote{border-left-color:var(--accent-soft)}
+.sl.themed .pair{border-left-color:var(--accent)}
+.sl.themed .pair .q{color:var(--ink)}
+.sl.themed .pair .a{color:var(--body)}
+.sl.themed strong{color:var(--ink)}
+.sl.themed .lg span{color:var(--body)}
+.sl.themed.k-title{background:var(--gradient);color:var(--on-dark)}
+.sl.themed.k-title .sectn{color:var(--accent-soft)}
+.sl.themed.k-title .big{color:var(--on-dark)}
+.sl.themed.k-title .lg span{color:var(--on-dark)}
+.sl.themed.k-title .lg img{filter:none}
+.sl.themed.k-image .cap{color:var(--body)}
+
 /* ---------- present mode ---------- */
 #present{position:fixed;inset:0;background:#000;z-index:50;overflow:hidden;user-select:none}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
@@ -348,6 +371,10 @@ function buildSlides(L){
   Object.keys(tn).forEach(k=>{ if(!used[k]) title.notes.push({tn:1,html:tn[k]}); });
   if(tnGeneral) title.notes.unshift({tn:1,html:tnGeneral});
   // if nothing but the title slide came out (lesson empty), leave just that.
+  if((L.theme&&String(L.theme).trim())||(L.cover&&String(L.cover).trim())){
+    const tk=String(L.theme||'').trim().toLowerCase(); const tn2=THEMES[tk]?tk:'plum-coral';
+    slides.forEach(x=>{ x.th=tn2; x.cov=String(L.cover||'').trim(); });
+  }
   return slides;
 }
 
@@ -452,6 +479,16 @@ content:"This guide shows each layout mark with sample content.\n\n## Standard s
 /* ===== slide -> html ===== */
 function slideHtml(s,n,total){
   if(s.kind==='adv') return advHtml(s,n,total);
+  const h=slideHtmlPlain(s,n,total);
+  if(!s.th) return h;
+  const T=THEMES[s.th]||THEMES['plum-coral'];
+  const light=T.dark||s.kind==='title'; const v=light?'light':'plum';
+  let o=h.replace(/^<div class="sl ([^"]*)"/,'<div class="sl themed $1" style="'+themeVars(T,T.bg)+'"');
+  o=o.split('src="'+LOGO_SUN+'"').join('src="img/logo-sunrun-'+v+'.svg"').split('src="'+LOGO_RUNX+'"').join('src="img/logo-runx-'+v+'.svg"');
+  if(s.kind==='title'&&s.cov) o=o.replace(/^(<div class="sl[^>]*>)/,'$1<div class="cimg" style="background-image:url(\''+esc(s.cov)+'\')"></div><div class="shade"></div>');
+  return o;
+}
+function slideHtmlPlain(s,n,total){
   const lg='<div class="lg"><img src="'+LOGO_SUN+'" alt="Sunrun"><span>'+(n&&total?n+' / '+total:'')+'</span><img src="'+LOGO_RUNX+'" alt="RunX"></div>';
   if(s.kind==='title')
     return '<div class="sl k-title"><div class="bar"></div><div class="in"><div class="sectn">'+esc(s.section)+'</div><div class="big">'+esc(s.title)+'</div></div>'+lg+'</div>';
