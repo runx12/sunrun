@@ -8,6 +8,13 @@
 <meta property="og:title" content="Performance Dashboard">
 <meta property="og:description" content="Performance Dashboard">
 <meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Consul">
+<link rel="apple-touch-icon" href="icon-180.png">
 <!-- Office-specific config — loaded from consul-config.js in each branch -->
 <script src="consul-config.js"></script>
 <style>
@@ -22,6 +29,7 @@
   --border: rgba(170,221,221,0.2);
   --row-hover: rgba(170,221,221,0.08);
   --card-bg: rgba(255,255,255,0.05);
+  --on-accent: #000000;   /* text on top of an accent-colored fill */
   /* Performance value states */
   --v-exceeds: #27d9d9;
   --v-exceeds-glow: rgba(39,217,217,0.65);
@@ -39,6 +47,7 @@
 }
 /* ── LIGHT MODE ── */
 body.light-mode {
+  --on-accent:       #FFFFFF;
   --cyan-light:      #1C1C1E;
   --cyan-dark:       #1C1C1E;
   --near-black:      #F0EDE8;
@@ -738,7 +747,7 @@ body.light-mode #training-calendar{--tc-accent:#0F7A6B;}
 .jr-phases{display:flex;gap:6px;margin:6px 0 16px;}
 .jr-ph{flex:1;text-align:center;padding:8px 2px;font:700 10px/1 Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:1.2px;text-transform:uppercase;border-radius:4px;border:1px solid var(--border);color:var(--text-muted);}
 .jr-ph.done{background:rgba(45,196,142,.18);border-color:rgba(45,196,142,.5);color:#2DC48E;}
-.jr-ph.current{background:var(--cyan-light);border-color:var(--cyan-light);color:#000;}
+.jr-ph.current{background:var(--cyan-light);border-color:var(--cyan-light);color:var(--on-accent,#000);}
 .jr-ph.missed{border-color:rgba(239,100,100,.5);color:#EF6464;}
 .jr-next{display:block;margin:2px 0 22px;font:700 13px/1.3 Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--cyan-light);text-decoration:none;padding:6px 0;}
 .jr-next.done{color:#2DC48E;}
@@ -787,6 +796,85 @@ body.light-mode #training-calendar{--tc-accent:#0F7A6B;}
 .jr-les.done .jr-les-c{background:#2DC48E;border-color:#2DC48E;}
 .jr-les.soon{color:var(--text-muted);}
 .jr-les em{margin-left:auto;font-size:11px;font-style:normal;letter-spacing:1px;text-transform:uppercase;}
+
+/* ── Loading screen: plain background + spinner until the first data load finishes ── */
+#app-loading{position:fixed;inset:0;z-index:99999;background:var(--near-black);display:flex;align-items:center;justify-content:center;transition:opacity .25s;}
+#app-loading.done{opacity:0;pointer-events:none;}
+.app-count{font-family:'Barlow Condensed','Anton',Impact,'Arial Narrow',sans-serif;font-weight:700;font-size:96px;line-height:1;color:var(--cyan-light);}
+/* ── Phone Home ── */
+@media (max-width:480px){#gis-signin-btn{display:none !important;}}
+.tab-home,.tab-contacts,.tab-weekly{display:none !important;}
+body.role-rep .tab-home,body.role-rep .tab-contacts,body.role-rep .tab-weekly{display:block !important;}
+.gw-hide{display:none !important;}
+#gw-login{position:fixed;inset:0;z-index:100000;background:var(--near-black);display:none;align-items:center;justify-content:center;padding:24px;overflow:auto;}
+#gw-login.open{display:flex;}
+.gw-card{width:100%;max-width:380px;font-family:Helvetica Neue,Helvetica,Arial,sans-serif;}
+.gw-logo{height:36px;margin-bottom:28px;}
+.gw-logo svg,.gw-logo img{height:36px;width:auto;max-width:100%;}
+.gw-eyebrow{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--cyan-dark);margin-bottom:10px;}
+.gw-title{font-size:26px;font-weight:700;color:var(--off-white);margin:0 0 8px;line-height:1.15;}
+.gw-sub{font-size:14px;color:var(--text-muted);line-height:1.5;margin:0 0 22px;}
+.gw-in{width:100%;box-sizing:border-box;background:transparent;border:1px solid var(--border);color:var(--off-white);font:inherit;font-size:18px;padding:15px 14px;letter-spacing:1px;outline:none;}
+.gw-in:focus{border-color:var(--cyan-light);}
+.gw-btn{display:block;width:100%;margin-top:12px;padding:15px;background:var(--cyan-light);color:var(--on-accent,#000);border:0;font:inherit;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;}
+.gw-btn.sec{background:transparent;color:var(--text-muted);border:1px solid var(--border);}
+.gw-btn[disabled]{opacity:.5;cursor:default;}
+.gw-msg{min-height:20px;margin-top:14px;font-size:13px;color:#F05252;line-height:1.4;}
+.gw-msg.ok{color:#2DC48E;}
+.hm-scroll{flex:1;min-height:0;overflow:auto;padding:22px 16px 90px;-webkit-overflow-scrolling:touch;}
+.hm-wrap{max-width:560px;margin:0 auto;}
+.hm-login{padding-top:30px;}
+.hm-btn{display:block;width:100%;min-height:52px;margin-top:12px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--off-white);font:700 14px Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;cursor:pointer;}
+.hm-btn.pri{background:var(--cyan-light);border-color:var(--cyan-light);color:var(--on-accent,#000);}
+.hm-btn:disabled{opacity:.5;}
+.hm-msg{min-height:20px;margin-top:12px;font-size:14px;color:#EF6464;}
+.hm-note{margin-top:6px;font-size:13px;color:var(--text-muted);line-height:1.4;}
+.hm-seg{display:flex;gap:6px;margin:8px 0 10px;}
+.hm-seg button{flex:1;min-height:46px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text-muted);font:700 12px Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:1.4px;text-transform:uppercase;cursor:pointer;}
+.hm-seg button.on{background:var(--cyan-light);border-color:var(--cyan-light);color:var(--on-accent,#000);}
+.hm-seg button.on.dim{background:transparent;color:var(--cyan-light);}
+.hm-mode{display:flex;gap:6px;margin-bottom:14px;}
+.hm-mode button{flex:1;min-height:40px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text-muted);font:700 12px Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:1px;cursor:pointer;}
+.hm-mode button.on{color:var(--off-white);border-color:var(--cyan-light);}
+.hm-card{border:1px solid var(--border);border-radius:10px;background:var(--card-bg);padding:18px 16px 14px;margin-bottom:6px;}
+.hm-card-t{font-family:'Barlow Condensed','Anton',Impact,sans-serif;font-weight:700;font-size:34px;line-height:1;text-transform:uppercase;color:var(--off-white);}
+.hm-card-s{margin:6px 0 4px;font:600 12px Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:1px;color:var(--text-muted);}
+.hm-m{margin-top:14px;}
+.hm-m-top{display:flex;justify-content:space-between;align-items:baseline;}
+.hm-m-l{font:700 12px Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:2px;color:var(--text-muted);}
+.hm-m-v{font-family:'Barlow Condensed','Anton',Impact,sans-serif;font-weight:700;font-size:30px;color:var(--off-white);}
+.hm-m.big .hm-m-v{font-size:44px;}
+.hm-m-v small{font-size:20px;color:var(--text-muted);font-weight:600;}
+.hm-m-v.g,.hm-row-v .g{color:#2DC48E;} .hm-m-v.b,.hm-row-v .b{color:#5EA0FF;} .hm-m-v.r,.hm-row-v .r{color:#EF6464;}
+.hm-bar{height:8px;background:rgba(255,255,255,.14);border-radius:1px;overflow:hidden;margin-top:6px;}
+.hm-bar i{display:block;height:100%;background:var(--cyan-light);}
+.hm-bar i.g{background:#2DC48E;} .hm-bar i.b{background:#5EA0FF;} .hm-bar i.r{background:#EF6464;}
+.hm-mini{display:flex;gap:18px;margin-top:14px;font:700 12px Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:1.5px;color:var(--text-muted);}
+.hm-mini b{color:var(--off-white);font-size:16px;margin-left:4px;}
+.hm-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px;padding:0 4px;}
+.hm-sec{margin:22px 2px 8px;font:700 11px/1 Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:2.5px;text-transform:uppercase;color:var(--cyan-light);}
+.hm-row{display:flex;align-items:center;gap:10px;width:100%;min-height:62px;padding:8px 12px;margin-bottom:6px;text-align:left;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;color:var(--off-white);font-family:inherit;cursor:pointer;}
+.hm-row:disabled{cursor:default;}
+.hm-row-main{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;}
+.hm-row-n{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hm-row-s{font-size:12px;color:var(--text-muted);}
+.hm-row-v{display:flex;gap:12px;font-family:'Barlow Condensed','Anton',Impact,sans-serif;font-weight:700;font-size:24px;}
+.hm-row-v span{display:flex;flex-direction:column;align-items:center;line-height:1;}
+.hm-row-v em{font:600 9px Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:1.2px;font-style:normal;color:var(--text-muted);margin-bottom:3px;}
+.hm-chev{color:var(--text-muted);font-size:22px;}
+.hm-stamp{margin:18px 2px 0;font-size:12px;color:var(--text-muted);}
+.hm-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.hm-links button{min-height:56px;border-radius:8px;border:1px solid var(--border);background:var(--card-bg);color:var(--off-white);font:700 14px Helvetica Neue,Helvetica,Arial,sans-serif;cursor:pointer;}
+.hm-links button:active{background:var(--row-hover);}
+.hm-out{display:block;margin:26px auto 0;background:none;border:0;color:var(--text-muted);font-size:13px;text-decoration:underline;min-height:44px;cursor:pointer;}
+.hm-empty{padding:30px 6px;color:var(--text-muted);font-size:15px;line-height:1.4;}
+.hm-inst{display:flex;align-items:center;gap:10px;margin-top:16px;padding:12px 14px;border:1px dashed var(--cyan-light);border-radius:8px;font-size:14px;}
+.hm-inst span{flex:1;} .hm-inst button{min-height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--cyan-light);background:transparent;color:var(--cyan-light);font-weight:700;cursor:pointer;} .hm-inst button.x{border:0;color:var(--text-muted);padding:0 6px;}
+.ct-card{border:1px solid var(--border);border-radius:8px;background:var(--card-bg);padding:14px;margin-bottom:8px;}
+.ct-n{font-size:18px;font-weight:700;color:var(--off-white);} .ct-t{font-size:13px;color:var(--text-muted);margin-top:2px;}
+.ct-b{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.ct-b a em{font:700 11px Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:2px;font-style:normal;text-transform:uppercase;opacity:.7;margin-right:12px;}
+.ct-b a{min-height:52px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;font-size:16px !important;border-radius:6px;border:1px solid var(--cyan-light);color:var(--cyan-light);font:700 13px Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;}
 
 .cd-card{border:1px solid rgba(59,130,246,0.28);border-radius:10px;overflow:hidden;background:rgba(255,255,255,0.02);}
 .cd-card header{background:#1E4FA3;color:#fff;padding:12px 16px 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;}
@@ -1589,6 +1677,8 @@ body.light-mode #panel-status-incentive .filter-btn.active{
 #panel-onboard-employee .badge-hired{ color: #2DC48E; border-color: rgba(45,196,142,.35); background: rgba(45,196,142,.1); }
 #panel-onboard-employee .badge-yes{ color: var(--cyan-light); border-color: rgba(170,221,221,.35); background: rgba(170,221,221,.1); }
 #panel-onboard-employee .badge-quit{ color: #F05252; border-color: rgba(240,82,82,.35); background: rgba(240,82,82,.1); }
+#panel-onboard-employee .badge-transfer{ color: #E8A33D; border-color: rgba(232,163,61,.4); background: rgba(232,163,61,.12); }
+#panel-onboard-employee .badge-expired{ color: #C98B5E; border-color: rgba(201,139,94,.4); background: rgba(120,62,24,.25); }
 #panel-onboard-employee .badge-pending{ color: #EF9F27; border-color: rgba(239,159,39,.35); background: rgba(239,159,39,.1); }
 #panel-onboard-employee .badge-noshow{ color: rgba(248,249,249,.5); border-color: rgba(248,249,249,.18); background: transparent; }
 #panel-onboard-employee .badge-scheduled{ color: #2DC48E; border-color: rgba(45,196,142,.35); background: rgba(45,196,142,.08); }
@@ -2075,6 +2165,28 @@ body.light-mode #panel-onboard-employee .dash-chip.active, body.light-mode /* Le
 </style>
 </head>
 <body>
+<div id="app-loading" aria-label="Loading"><div class="app-count" id="app-count">10</div></div>
+<div id="gw-login" role="dialog" aria-label="Sign in">
+  <div class="gw-card">
+    <div class="gw-logo" id="gw-logo"></div>
+    <div id="gw-step1">
+      <div class="gw-eyebrow">Sign in</div>
+      <h1 class="gw-title">Welcome</h1>
+      <p class="gw-sub">Enter your mobile number or Rep ID. We will email you a 6-digit code. Leaders and HR: enter your access key instead.</p>
+      <input class="gw-in" id="gw-ident" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="Mobile, Rep ID, or access key" onkeydown="if(event.key==='Enter')gwSubmit1()">
+      <button class="gw-btn" id="gw-go1" onclick="gwSubmit1()">Continue</button>
+    </div>
+    <div id="gw-step2" style="display:none">
+      <div class="gw-eyebrow">Check your email</div>
+      <h1 class="gw-title">Enter your code</h1>
+      <p class="gw-sub">If you are on the roster with an email on file, we sent a 6-digit code. It can take a minute.<br><strong>Can’t find it? Check your spam or junk folder.</strong></p>
+      <input class="gw-in" id="gw-code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code" onkeydown="if(event.key==='Enter')gwSubmit2()">
+      <button class="gw-btn" id="gw-go2" onclick="gwSubmit2()">Sign in</button>
+      <button class="gw-btn sec" onclick="gwBack()">Start over</button>
+    </div>
+    <div class="gw-msg" id="gw-msg"></div>
+  </div>
+</div>
 
 <!-- ── AUTH GATE OVERLAY ── -->
 <div id="xii-auth-gate">
@@ -2107,28 +2219,28 @@ body.light-mode #panel-onboard-employee .dash-chip.active, body.light-mode /* Le
 
 <!-- ── MOBILE DROPDOWN MENU ── -->
 <div id="xii-mob-menu">
-  <div class="xii-mob-tab" data-tab="overview" onclick="xiiMobSwitch('overview',this)">Overview</div>
-  <div class="xii-mob-tab" data-tab="wtd" onclick="xiiMobSwitch('wtd',this)">Squads</div>
-  <div class="xii-mob-tab" data-tab="pace" onclick="xiiMobSwitch('pace',this)">Pace</div>
+  <div class="xii-mob-tab" data-tab="home" onclick="xiiMobSwitch('home',this)">Home</div>
+  <div class="xii-mob-tab" data-tab="weekly" onclick="hmWeeklyFromMenu()">Weekly Highlights</div>
   <div class="xii-mob-tab" data-tab="countdown" onclick="xiiMobSwitch('countdown',this)">Countdown</div>
-  <div class="xii-mob-tab" data-tab="rankings" onclick="xiiMobSwitch('rankings',this)">Rankings</div>
-  <div class="xii-mob-tab" data-tab="status-incentive" onclick="xiiMobSwitch('status-incentive',this)">Chasers</div>
-  <div class="xii-mob-tab" data-tab="roster" onclick="xiiMobSwitch('roster',this)">Roster</div>
-  <div class="xii-mob-tab" data-tab="onboard-employee" onclick="xiiMobSwitch('onboard-employee',this)">Onboard</div>
-  <div class="xii-mob-tab" data-tab="combine" onclick="xiiMobSwitch('combine',this)">Combine</div>
+  <div class="xii-mob-tab" data-tab="calendar" onclick="xiiMobSwitch('calendar',this)">Calendar</div>
   <div class="xii-mob-tab" data-tab="journey" onclick="xiiMobSwitch('journey',this)">Rep Journey</div>
+  <div class="xii-mob-tab" data-tab="contacts" onclick="xiiMobSwitch('contacts',this)">Corp Contacts</div>
   <div class="xii-mob-tab" data-tab="data" onclick="xiiMobSwitch('data',this)">Data</div>
+  <div class="xii-mob-tab" data-tab="logout" onclick="hmLogoutFromMenu()">Log out</div>
   <div class="xii-mob-tab xii-mob-tab-bug" onclick="xiiReportBug()">⚑ Report a Bug</div>
 </div>
 
 <div class="tab-bar">
+  <div class="tab tab-home" onclick="switchTab('home',this)">Home</div>
+  <div class="tab tab-contacts" onclick="switchTab('contacts',this)">Corp Contacts</div>
+  <div class="tab tab-weekly" onclick="openWeeklyHighlights()">Weekly Highlights</div>
   <div class="tab active" onclick="switchTab('overview',this)">Overview</div>
   <div class="tab" onclick="switchTab('wtd',this)">Squads</div>
   <div class="tab" onclick="switchTab('pace',this)">Pace</div>
   <div class="tab" onclick="switchTab('countdown',this)">Countdown</div>
   <div class="tab" onclick="switchTab('calendar',this)">Calendar</div>
-  <div class="tab" onclick="switchTab('rankings',this)">Rankings</div>
-  <div class="tab" onclick="switchTab('status-incentive',this)">Chasers</div>
+  <div class="tab" onclick="switchTab('rankings',this)">Status</div>
+  <div class="tab" onclick="switchTab('status-incentive',this)">Rookies</div>
   <div class="tab" onclick="switchTab('roster',this)">Roster</div>
   <div class="tab" onclick="switchTab('onboard-employee',this)">Onboard</div>
   <div class="tab" onclick="switchTab('combine',this)">Combine</div>
@@ -2355,8 +2467,7 @@ body.light-mode #panel-onboard-employee .dash-chip.active, body.light-mode /* Le
 <div class="tab-panel" id="panel-status-incentive">
   <div class="stats-bar" id="si-stats-bar"></div>
   <div class="filter-bar">
-    <button class="view-btn active" id="chasers-view-si" onclick="chasersSetView('si',this)">Status Chasers</button>
-    <button class="view-btn" id="chasers-view-gc" onclick="chasersSetView('gc',this)">Game Changers</button>
+    <button class="view-btn active" id="chasers-view-si" onclick="chasersSetView('si',this)">Rookies</button>
     <div class="filter-sep"></div>
     <span class="filter-label">Office —</span>
     <button class="filter-btn" id="si-btn-all" onclick="setFilter('all',this)">All</button>
@@ -2368,18 +2479,23 @@ body.light-mode #panel-onboard-employee .dash-chip.active, body.light-mode /* Le
     </div>
   </div>
   <div class="table-wrap">
+    <div id="si-goal-banner" style="margin:14px 36px 4px;padding:14px 18px;border:1px solid var(--border);border-left:4px solid #2DC48E;border-radius:8px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <div style="font-family:Helvetica Neue,Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#2DC48E">Rookie goal</div>
+      <div style="font-size:18px;font-weight:700;color:var(--off-white)">Get 3 IC points this quarter to earn Level 1</div>
+      <div style="font-size:13px;color:var(--text-muted)">Reps listed here have not earned a status yet. A green + means they have reached 3 IC.</div>
+    </div>
     <table id="si-main-table">
       <thead><tr>
         <th onclick="sortBy('Name')">Name <span class="sa">↕</span></th>
-        <th style="text-align:left;white-space:nowrap;cursor:default;color:var(--cyan-dark)">Progress <span style="opacity:.45;font-size:.75em;letter-spacing:1px">SRA /12 · IC /3</span></th>
+        <th id="si-progress-hdr" style="text-align:left;white-space:nowrap;cursor:default;color:var(--cyan-dark)">Progress <span style="opacity:.45;font-size:.75em;letter-spacing:1px">SRA /12 · IC /3</span></th>
         <th onclick="sortBy('QSRA')" style="text-align:center">QSRA <span class="sa">↕</span></th>
-        <th onclick="sortBy('QIC')" style="text-align:center">QIC <span class="sa">↕</span></th>
+        <th onclick="sortBy('QIC')" style="text-align:center"><span id="si-qic-hdr">QIC</span> <span class="sa">↕</span></th>
         <th onclick="sortBy('Office')">Office <span class="sa">↕</span></th>
         <th></th>
       </tr></thead>
       <tbody id="si-table-body"></tbody>
     </table>
-    <div class="empty-state" id="si-empty-state" style="display:block">Loading Status Chasers data…</div>
+    <div class="empty-state" id="si-empty-state" style="display:block">Loading Rookies data…</div>
   </div>
   <!-- Game Changers sub-panel — shown when view toggle = Game Changers -->
   <div id="chasers-gc-panel" style="display:none">
@@ -2577,7 +2693,7 @@ const HR_SMS_NUMBER       = CONSUL_CONFIG.hr_sms_number      || '';
 // OFFICE_COLORS and OFFICE_MEETING_INFO are set after DOM ready (see applyBranding).
 // They are also aliased immediately here so early code that references them works.
 let OFFICE_COLORS      = Object.assign({}, CONSUL_CONFIG.office_colors);
-const OFFICE_MEETING_INFO = CONSUL_CONFIG.office_meeting_info;
+const OFFICE_MEETING_INFO = CONSUL_CONFIG.office_meeting_info || {};   // fallback; the Info tab in the sheet overrides it (see applyInfoTab)
 
 // ── applyBranding() — called once on DOMContentLoaded ─────────────────────────
 // Stamps brand text into footer/header elements and dynamically generates
@@ -2600,6 +2716,7 @@ function applyBranding() {
     if (acc.sand)        rs.setProperty('--sand',        acc.sand);
     if (acc.border)      rs.setProperty('--border',      acc.border);
     if (acc.row_hover)   rs.setProperty('--row-hover',   acc.row_hover);
+    if (acc.on_accent)   rs.setProperty('--on-accent',   acc.on_accent);
     if (!document.getElementById('consul-accent-light')) {
       const lm = [];
       if (acc.light_cyan_light) lm.push('--cyan-light:' + acc.light_cyan_light);
@@ -2609,6 +2726,7 @@ function applyBranding() {
       if (acc.light_sand)       lm.push('--sand:'       + acc.light_sand);
       if (acc.light_border)     lm.push('--border:'     + acc.light_border);
       if (acc.light_row_hover)  lm.push('--row-hover:'  + acc.light_row_hover);
+      if (acc.light_on_accent)  lm.push('--on-accent:'  + acc.light_on_accent);
       if (lm.length) {
         const st = document.createElement('style');
         st.id = 'consul-accent-light';
@@ -2617,7 +2735,10 @@ function applyBranding() {
       }
     }
   }
-  const footerText = '\u25a0 ' + brand + ' \u2014 ' + tagline + ' \u25a0';
+  // If the tagline already starts with the brand name, don't repeat it in the footer
+  const footerText = String(tagline).toUpperCase().indexOf(String(brand).toUpperCase()) === 0
+    ? '\u25a0 ' + tagline + ' \u25a0'
+    : '\u25a0 ' + brand + ' \u2014 ' + tagline + ' \u25a0';
 
   // Footer brand spans (all tabs)
   document.querySelectorAll('.footer-brand').forEach(el => { el.textContent = footerText; });
@@ -2687,7 +2808,7 @@ function applyBranding() {
     }
   }
 
-  // ── Status-Incentive (Chasers) filter bar ────────────────────────────────
+  // ── Status-Incentive (Rookies) filter bar ────────────────────────────────
   const siBar = document.getElementById('si-office-filter-bar');
   if (siBar) {
     const _sOff = _filterOffices();
@@ -2866,7 +2987,7 @@ function paceOffices() {
 }
 function paceAccent(office) {
   if (/orange/i.test(office)) return PACE_GREEN;
-  return (CONSUL_CONFIG.office_colors || {})[office] || '#FF6200';
+  return (CONSUL_CONFIG.office_colors || {})[office] || '#1F51FF';
 }
 function paceAsOf() {
   var el = document.getElementById('pace-date-input');
@@ -3231,13 +3352,13 @@ function purgeExcludedReps() {
   if (!EXCLUDED_REP_IDS.size) return;
   const dropArr = a => { if (!Array.isArray(a)) return; for (let i = a.length - 1; i >= 0; i--) { const id = a[i] && (a[i].id != null ? a[i].id : a[i]['employee id']); if (id != null && EXCLUDED_REP_IDS.has(String(id))) a.splice(i, 1); } };
   const dropMap = m => { if (m) EXCLUDED_REP_IDS.forEach(id => { delete m[id]; }); };
-  [WTD_EMPLOYEES, QTD_EMPLOYEES, COMBINE2_EMPLOYEES, NEW_HIRE_EMPLOYEES, INSTALL_LIST, QTD_ASSISTS_LIST, GC_EMPLOYEES, rankingsData].forEach(dropArr);
+  [WTD_EMPLOYEES, QTD_EMPLOYEES, COMBINE2_EMPLOYEES, NEW_HIRE_EMPLOYEES, QTD_ASSISTS_LIST, GC_EMPLOYEES, rankingsData].forEach(dropArr);
   [LW_MAP, REP_DETAIL_MAP, CLOSED_DEALS_MAP, RANKINGS_MAP].forEach(dropMap);
   buildPerfMaps();
 }
+let DATA_ASOF = null; // dt_week from the Rep Quarter Volume report (M/D/YYYY), when the QTD Points tab uses the new layout
 let COMBINE2_EMPLOYEES = []; // Populated from Google Sheets
 let NEW_HIRE_EMPLOYEES = []; // Populated from Google Sheets
-let INSTALL_LIST       = []; // Populated from Google Sheets — Install List tab (self gen calc)
 let QTD_ASSISTS_LIST   = []; // Populated from Google Sheets — QTD_Assists tab (one row per rep, pre-totaled)
 let CLOSED_DEALS_MAP   = {}; // Keyed by rep ID — closed deal tally counter (New Hires)
 let REP_DETAIL_MAP     = {}; // Keyed by employee ID — populated by Rep Detail tab
@@ -3625,6 +3746,7 @@ function groupRows(data, keyFn, labelFn){
 
 // ── TAB SWITCHING ──
 function switchTab(id, el){
+  if (GW_ON && !gwTabAllowed(id)) return;
   document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   document.getElementById('panel-'+id).classList.add('active');
@@ -3646,6 +3768,8 @@ function switchTab(id, el){
   else if(id==='data') renderDataTab();
   else if(id==='combine') renderCombineTab();
   else if(id==='journey') renderJourney();
+  else if(id==='home') renderHome();
+  else if(id==='contacts') renderContacts();
   else if(id==='assists') renderAssistsTab();
 
   updateFooter();
@@ -4003,7 +4127,7 @@ function buildProgressCard(cat, target, actual, pace, prefix){
   </div>`;
 }
 // ── OVERVIEW OFFICE STATE ──
-// Primary block is always Newport Beach + Orange County ("twelve") — not user-configurable
+// Primary block = CONSUL_CONFIG.offices — not user-configurable here
 let ovCompareOffice = null; // null = compare section hidden; set by applyBranding
 
 function ovSetCompare(office) {
@@ -4051,28 +4175,32 @@ function ovToggleTargetsPanel() {
 // ── LEADERSHIP PULSE CALCULATIONS ──────────────────────────────────────────────
 
 function calcSelfGen() {
-  // Filtered to CONSUL_CONFIG.offices. sheetsRowsToObjects lowercases all headers.
-  // An SRA is truly Self Gen if: metric == SRA, assist/own == Own,
-  // AND its address does NOT appear in any Assist row at the same metric.
-  if (!INSTALL_LIST.length) return { selfGen: null, total: null, pct: null };
+  // Self Gen % = 1 - (assisted SRAs / total SRAs), for CONSUL_CONFIG.offices.
+  // Assisted SRAs: SRA column of the QTD_Assists tab. Total SRAs: SRA from the Totals tab (TOTALS_OFFICE).
+  if (!QTD_ASSISTS_LIST.length || !Object.keys(TOTALS_OFFICE).length) return { selfGen: null, total: null, pct: null };
   var officeSet = new Set(CONSUL_CONFIG.offices);
-  var officeRows = INSTALL_LIST.filter(function(r) {
-    return officeSet.has((r['office'] || '').trim());
-  });
-  var sraRows = officeRows.filter(function(r) {
-    return (r['metric'] || '').trim().toUpperCase() === 'SRA';
-  });
-  var assistAddrs = new Set(
-    sraRows
-      .filter(function(r) { return (r['assist/own'] || '').trim().toLowerCase() === 'assist'; })
-      .map(function(r) { return (r['customer address'] || '').trim().toLowerCase(); })
-  );
-  var selfGen = sraRows.filter(function(r) {
-    return (r['assist/own'] || '').trim().toLowerCase() === 'own' &&
-           !assistAddrs.has((r['customer address'] || '').trim().toLowerCase());
-  }).length;
-  var total = sraRows.length;
-  return { selfGen: selfGen, total: total, pct: total > 0 ? Math.round(selfGen / total * 100) : null };
+  var rosterOffice = {};
+  ROSTER_EMPLOYEES.forEach(function(e) { rosterOffice[String(e.id)] = e.office; });
+  var total = 0;
+  CONSUL_CONFIG.offices.forEach(function(o) { var t = TOTALS_OFFICE[o]; if (t) total += t.sra || 0; });
+  var assist = QTD_ASSISTS_LIST.reduce(function(s, e) {
+    var off = rosterOffice[String(e.id)] || e.office;
+    return officeSet.has(off) ? s + (e.sra || 0) : s;
+  }, 0);
+  if (!(total > 0)) return { selfGen: null, total: null, pct: null };
+  var selfGen = Math.max(0, total - assist);
+  return { selfGen: selfGen, total: total, pct: Math.round((1 - Math.min(assist, total) / total) * 100) };
+}
+
+// Self-gen IC: share of installs that were NOT assisted. Needs the new report (Ic Assist Volume Quarterly); null without it.
+function calcSelfGenIC() {
+  if (!QTD_EMPLOYEES.some(function(e) { return e.ic_assist_qtr != null; })) return null;
+  var officeSet = new Set(CONSUL_CONFIG.offices), total = 0, assist = 0;
+  CONSUL_CONFIG.offices.forEach(function(o) { var t = TOTALS_OFFICE[o]; if (t) total += t.ic || 0; });
+  QTD_EMPLOYEES.forEach(function(e) { if (officeSet.has(e.office)) assist += e.ic_assist_qtr || 0; });
+  if (!(total > 0)) return null;
+  assist = Math.min(assist, total);
+  return { selfGen: total - assist, total: total, pct: Math.round((1 - assist / total) * 100) };
 }
 
 function calcRepsHitStatus() {
@@ -4116,6 +4244,7 @@ function renderLeadershipPulse(qtdPace) {
   if (!el) return;
 
   var sg = calcSelfGen();
+  var sgIC = calcSelfGenIC();
   var rhs = calcRepsHitStatus();
   var ap = calcActiveProductive();
 
@@ -4159,6 +4288,7 @@ function renderLeadershipPulse(qtdPace) {
         (rhs.pct !== null ? rhs.pct + '%' : '—') +
       '</div>' +
       '<div class="pulse-sub">' + (rhs.hit !== null ? rhs.hit + ' / ' + rhs.total + ' reps · goal 50%' : 'awaiting data') + '</div>' +
+      (fmtAsOf() ? '<div class="pulse-sub">' + fmtAsOf() + '</div>' : '') +
     '</div>' +
     '<div class="pulse-card">' +
       '<div class="pulse-label">Self Gen %</div>' +
@@ -4166,6 +4296,7 @@ function renderLeadershipPulse(qtdPace) {
         (sg.pct !== null ? sg.pct + '%' : '—') +
       '</div>' +
       '<div class="pulse-sub">' + (sg.selfGen !== null ? sg.selfGen + ' / ' + sg.total + ' SRAs · goal 50%' : 'awaiting data') + '</div>' +
+      (sgIC ? '<div class="pulse-sub">IC: ' + sgIC.pct + '% · ' + (Math.round(sgIC.selfGen * 10) / 10) + ' / ' + (Math.round(sgIC.total * 10) / 10) + ' ICs</div>' : '') +
     '</div>' +
     '<div class="pulse-card">' +
       '<div class="pulse-label">Active + Productive</div>' +
@@ -4174,12 +4305,20 @@ function renderLeadershipPulse(qtdPace) {
     '</div>';
 }
 
+function fmtAsOf() {
+  if (!DATA_ASOF) return '';
+  var m = String(DATA_ASOF).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (!m) return '';
+  var MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return 'Status data as of ' + MN[+m[1] - 1] + ' ' + (+m[2]);
+}
+
 function renderOverview(){
   // ── Leadership Pulse row ──
   // qtdPace not yet computed here — call after it's derived below
   // (moved to after qtdPace is available — see call site below)
 
-  // ── Primary block always = Newport Beach + Orange County ("twelve") ──
+  // ── Primary block = CONSUL_CONFIG.offices ──
   // Primary offices = CONSUL_CONFIG.offices
   const primaryFilter = e => CONSUL_CONFIG.offices.includes(e.office);
 
@@ -4279,7 +4418,7 @@ function renderOverview(){
   compareSection.style.display = '';
 
   // Office label color
-  const officeColors = {'Newport Beach':'var(--cyan-light)','Orange County':'var(--sand)','Riverside':'var(--cyan-dark)'};
+  const officeColors = {'Orange County':'var(--sand)','Riverside':'var(--cyan-dark)'};
   const cColor = officeColors[ovCompareOffice] || 'var(--cyan-light)';
   document.getElementById('ov-compare-label').textContent = ovCompareOffice;
   document.getElementById('ov-compare-label').style.color = cColor;
@@ -4968,11 +5107,11 @@ function qtdToggleOffice(val){
   } else {
     if(qtdOffices.has(val)){
       qtdOffices.delete(val);
-      const id={'Riverside':'qtd-f-riverside','Newport Beach':'qtd-f-newport','Orange County':'qtd-f-oc'}[val];
+      const id={'Riverside':'qtd-f-riverside','Orange County':'qtd-f-oc'}[val];
       document.getElementById(id).classList.remove('active');
     } else {
       qtdOffices.add(val);
-      const id={'Riverside':'qtd-f-riverside','Newport Beach':'qtd-f-newport','Orange County':'qtd-f-oc'}[val];
+      const id={'Riverside':'qtd-f-riverside','Orange County':'qtd-f-oc'}[val];
       document.getElementById(id).classList.add('active');
     }
     const allOn=qtdOffices.size===2;
@@ -5380,7 +5519,6 @@ function renderRoster(){
   const search=document.getElementById('roster-search').value.toLowerCase();
   let data=[...ROSTER_EMPLOYEES];
   if(rosterOfficeFilter==='Riverside') data=data.filter(e=>e.office==='Riverside');
-  else if(rosterOfficeFilter==='Newport Beach') data=data.filter(e=>e.office==='Newport Beach');
   else if(rosterOfficeFilter==='Orange County') data=data.filter(e=>e.office==='Orange County');
   if(search) data=data.filter(e=>e.name.toLowerCase().includes(search)||(e.squad&&e.squad.toLowerCase().includes(search))||(e.mobile&&e.mobile.replace(/[^0-9]/g,'').includes(search.replace(/[^0-9]/g,''))));
 
@@ -5398,7 +5536,6 @@ function renderRoster(){
   document.getElementById('roster-stats').innerHTML=`
     <div class="stat-card"><div class="stat-label">Total</div><div class="stat-value">${data.length}</div><div class="stat-sub">employees</div></div>
     <div class="stat-card"><div class="stat-label">Riverside</div><div class="stat-value">${data.filter(e=>e.office==='Riverside').length}</div><div class="stat-sub">reps</div></div>
-    <div class="stat-card"><div class="stat-label">Newport Beach</div><div class="stat-value">${data.filter(e=>e.office==='Newport Beach').length}</div><div class="stat-sub">reps</div></div>
     <div class="stat-card"><div class="stat-label">Orange County</div><div class="stat-value">${data.filter(e=>e.office==='Orange County').length}</div><div class="stat-sub">reps</div></div>
     <div class="stat-card"><div class="stat-label">No Squad</div><div class="stat-value" style="color:#F2CF9C">${data.filter(e=>!e.squad||e.squad==="Term'd"||e.squad==='').length}</div><div class="stat-sub">need action</div></div>`;
 
@@ -5974,7 +6111,7 @@ function whDraw(cv, kind, d) {
   var rect = function(x, y, w, h, f, s, lw) { if (f) { c.fillStyle = f; c.fillRect(x, y, w, h); } if (s) { c.strokeStyle = s; c.lineWidth = lw || 1; c.strokeRect(x, y, w, h); } };
   var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var md = function(x) { return MON[x.getMonth()] + ' ' + x.getDate(); };
-  var region = ((typeof CONSUL_CONFIG !== 'undefined' && CONSUL_CONFIG.region_label) || 'Originals Region').toUpperCase();
+  var region = hmRegionLabel().toUpperCase();
   rect(0, 0, W, H, WH_CREAM);
   var L = 78, R = W - 78;
   tx(region + ' | WEEK OF ' + md(d.mon).toUpperCase(), L, 50, '700 14px ' + SANS2, WH_BLUE, 'left', 2.6);
@@ -6198,7 +6335,7 @@ function orDraw(cv, d) {
   };
   var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
   var md = function(x) { return MON[x.getMonth()] + ' ' + x.getDate(); };
-  var region = ((typeof CONSUL_CONFIG !== 'undefined' && CONSUL_CONFIG.region_label) || 'Originals Region').toUpperCase();
+  var region = hmRegionLabel().toUpperCase();
   var GREY = '#6f6a5d', MUTED = '#7a7568', RULE = '#DDD5C4';
   rect(0, 0, W, H, WH_CREAM);
   var L = 64, R = W - 64;
@@ -6328,6 +6465,7 @@ document.addEventListener('keydown', function(e) {
 // ── REP JOURNEY (search a rep → onboarding, training, combine and draft on one timeline) ──
 // Sources: Onboarding (ob_employees), Lessons + Training Progress tabs, In Combine (COMBINE2_EMPLOYEES), Roster (leader/squad fallback).
 // Phone numbers are used for searching only and are never written to the page.
+var STARS_MAP = {};       // Recruiting Stars, straight from the Stars tab: id → {rec_points, rec_stars}
 var JR_LESSONS = [];      // [{section, order, title, ready, id}]   from tab "Lessons" (content column is not kept)
 var JR_TP = [];           // [{ts, mobile, id, event, item, value}]   from tab "Training Progress"
 var JR_REPS = [];         // merged rep records, rebuilt by jrBuild()
@@ -6361,14 +6499,22 @@ function jrBuild() {
     if (r.mob && r.mob.length >= 7) byMob[r.mob] = r;
     if (r.nname && !byName[r.nname]) byName[r.nname] = r;
   };
-  var roster = {}; ROSTER_EMPLOYEES.forEach(function(e) { roster[String(e.id)] = e; });
+  var roster = {}, rosterByName = {};
+  ROSTER_EMPLOYEES.forEach(function(e) { roster[String(e.id)] = e; if (!rosterByName[jrNorm(e.name)]) rosterByName[jrNorm(e.name)] = e; });
 
   ob_employees.forEach(function(e) {
     var id = String(e.repId || '').trim();
     if (!/^\d+$/.test(id)) id = '';
+    if (!id) { var rm = rosterByName[jrNorm(e.name)]; if (rm) id = String(rm.id); }
     var r = mk({ id: id, mob: jrDigits(e.mobile), name: String(e.name || '').trim(), nname: jrNorm(e.name), leader: String(e.leader || '').trim(),
                  squad: String(e.squad || '').trim(), office: e.office || '', ob: e, ic: null });
     index(r);
+  });
+  ROSTER_EMPLOYEES.forEach(function(e) {
+    var id = String(e.id);
+    if (byId[id] || byName[jrNorm(e.name)]) return;
+    index(mk({ id: id, mob: jrDigits(e.mobile), name: String(e.name || '').trim(), nname: jrNorm(e.name), leader: String(e.leader || '').trim(),
+               squad: String(e.squad || '').trim(), office: e.office || '', ob: null, ic: null }));
   });
   COMBINE2_EMPLOYEES.forEach(function(c) {
     var r = byId[String(c.id)] || (byName[jrNorm(c.name)] && !byName[jrNorm(c.name)].ic ? byName[jrNorm(c.name)] : null);
@@ -6476,6 +6622,7 @@ function jrChip(r) {                                   // short "where are they"
 }
 
 function jrSearch() {
+  if (!JR_REPS.length) jrBuild();
   var q = (document.getElementById('jr-q').value || '').trim(), out = document.getElementById('jr-results');
   if (!q) { out.innerHTML = '<div class="jr-hint">Type a rep’s name, a phone number, or a leader’s name.</div>'; return; }
   var nq = jrNorm(q), words = nq.split(' ').filter(Boolean), digits = q.replace(/\D/g, ''), isPhone = digits.length >= 4 && digits.length >= q.replace(/[\s()+\-.]/g, '').length - 0;
@@ -6579,6 +6726,344 @@ function renderJourney() {
   document.getElementById('jr-rep-view').style.display = 'none';
   document.getElementById('jr-search-view').style.display = 'block';
   jrSearch();
+}
+
+// ── PHONE HOME (remembered sign-in by phone / Rep ID → You · Pod · Squad · Office · Region) ──
+// Everything shown is already in the dashboard's data; no contact details are shown for reps.
+var HM_ME = null;              // Rep ID of the person using this phone (kept in localStorage)
+var HM_STATE = { level: 'you', key: '', rep: '' };   // what is on screen
+var HM_STACK = [];             // previous states, for the Back button
+var HM_MODE = 'wtd';           // 'wtd' | 'qtd'
+var HM_PENDING = null;         // roster record waiting for "Yes, that's me"
+var CONTACTS = [];             // tab "Contacts": Name, Title, Group, Phone, Email  (phone/email here ARE meant to be shown)
+var HM_REFRESH_LABEL = 'Updated daily at 7:00 AM PT';
+
+function hmStore(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+function hmLogoutFromMenu() {
+  if (GW_ON) { gwLogout(); return; }
+  var m = document.getElementById('xii-mob-menu'), b = document.getElementById('xii-hamburger-btn');
+  if (m) m.classList.remove('open'); if (b) b.classList.remove('open');
+  hmSignOut();
+  var mob = document.querySelector('.xii-mob-tab[data-tab="home"]'); if (mob) xiiMobSwitch('home', mob);
+}
+function hmLoad(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function hmRoster(id) { id = String(id); for (var i = 0; i < ROSTER_EMPLOYEES.length; i++) if (String(ROSTER_EMPLOYEES[i].id) === id) return ROSTER_EMPLOYEES[i]; return null; }
+function hmActive(e) { return !(typeof EXCLUDED_REP_IDS !== 'undefined' && EXCLUDED_REP_IDS.has(String(e.id))); }
+function hmFmt(n) { n = +n || 0; return String(Math.round(n * 10) / 10); }
+
+// Weeks into the week / quarter, so colors compare against where the rep should be by now.
+function hmPaceFactor(mode) {
+  var now = new Date();
+  if (mode === 'wtd') { var days = ((now.getDay() + 6) % 7) + 1; return days / 7; }
+  var qs = new Date(now.getFullYear(), Math.floor(now.getMonth() / 3) * 3, 1, 12);
+  var weeks = Math.min(13, Math.max(1, Math.floor(Math.round((now - qs) / 86400000) / 7)));
+  return weeks / 13;
+}
+function hmColor(actual, goal, mode) {            // green 100%+, blue 70-99%, red under 70% (same as the Team Scoreboard)
+  if (!(goal > 0)) return '';
+  var p = actual / (goal * hmPaceFactor(mode));
+  return p >= 1 ? 'g' : p < 0.7 ? 'r' : 'b';
+}
+function hmVals(e, mode) {
+  if (!e) return { CS: 0, SRA: 0, CAP: 0, IC: 0 };
+  if (mode === 'qtd') {                                          // Totals tab only (QTD_MAP is overwritten from Totals); never the copies on weekly rows
+    var q = QTD_MAP[e.id] || {};
+    return { CS: q.qtd_cs || 0, SRA: q.qtd_sra || 0, CAP: q.qtd_cap || 0, IC: q.qtd_ic || 0 };
+  }
+  return { CS: e.wtd_cs || 0, SRA: e.wtd_sra || 0, CAP: e.wtd_cap || 0, IC: e.wtd_ic || 0 };
+}
+function hmSum(list, mode) {
+  var t = { CS: 0, SRA: 0, CAP: 0, IC: 0 };
+  list.forEach(function(e) { var v = hmVals(e, mode); for (var k in t) t[k] += v[k]; });
+  return t;
+}
+function hmSquadGoals(sq, mode) {
+  var g = SQUAD_DB[sq]; if (!g || !g.weekly_sra) return { SRA: 0, IC: 0 };
+  var ic = g.weekly_ic != null && g.weekly_ic !== '' ? g.weekly_ic : Math.round((g.qtr_ic || 0) / 13 * 10) / 10;
+  var out = mode === 'qtd' ? { SRA: g.weekly_sra * 13, IC: g.qtr_ic || 0 } : { SRA: g.weekly_sra, IC: ic };
+  var x = hmCsCapGoal(out.SRA); out.CS = x.CS; out.CAP = x.CAP;
+  return out;
+}
+function hmOfficeGoals(office, mode) {
+  var src = mode === 'qtd' ? OFFICE_QTD_TARGETS : OFFICE_WTD_TARGETS, k = orKey(src, office);
+  return k ? src[k] : {};
+}
+function hmOfficeActual(office, mode) {
+  var reps = WTD_EMPLOYEES.filter(function(e) { return hmActive(e) && shortOffice(e.office) === office; });
+  var t = hmSum(reps, mode);
+  if (mode === 'qtd') {                                          // the Totals tab is authoritative for quarter-to-date
+    var k = orKey(TOTALS_OFFICE, office);
+    if (k) { var o = TOTALS_OFFICE[k]; t = { CS: o.cs, SRA: o.sra, CAP: o.cap, IC: o.ic }; }
+  }
+  return t;
+}
+function hmRegion(mode) {
+  var act = { CS: 0, SRA: 0, CAP: 0, IC: 0 }, goal = { CS: 0, SRA: 0, CAP: 0, IC: 0 };
+  WH_OFFICES.forEach(function(o) {
+    var a = hmOfficeActual(o[0], mode), g = hmOfficeGoals(o[0], mode);
+    for (var m in act) { act[m] += a[m] || 0; goal[m] += g[m] || 0; }
+  });
+  return { act: act, goal: goal };
+}
+function hmRegionLabel() {   // config region_label, else "<Brand> Region" (e.g. Original Region)
+  var c = (typeof CONSUL_CONFIG !== 'undefined') ? CONSUL_CONFIG : {};
+  return c.region_label || (hmTitleCase(c.brand || 'Original') + ' Region');
+}
+
+// ── Sign-in ──
+function hmFind(q) {
+  var raw = String(q || '').trim(), d = jrDigits(raw);
+  if (!d) return null;
+  var byId = ROSTER_EMPLOYEES.filter(function(e) { return String(e.id) === raw.replace(/\D/g, ''); });
+  if (byId.length === 1) return byId[0];
+  if (d.length >= 10) { var m = ROSTER_EMPLOYEES.filter(function(e) { return jrDigits(e.mobile) === d; }); if (m.length === 1) return m[0]; }
+  return null;
+}
+function hmSignIn() {
+  var el = document.getElementById('hm-q'), r = hmFind(el ? el.value : '');
+  var msg = document.getElementById('hm-msg');
+  if (!r) { if (msg) msg.textContent = 'We couldn\u2019t find that. Enter your full 10-digit mobile number or your Rep ID.'; return; }
+  HM_PENDING = r; renderHome();
+}
+function hmConfirm(yes) {
+  if (yes && HM_PENDING) { HM_ME = String(HM_PENDING.id); hmStore('consul_me', HM_ME); HM_STATE = { level: hmDefaultLevel(), key: '', rep: '' }; HM_STACK = []; }
+  HM_PENDING = null; renderHome();
+}
+function hmSignOut() { if (GW_ON) { gwLogout(); return; } HM_ME = null; hmStore('consul_me', null); HM_PENDING = null; HM_STACK = []; renderHome(); }
+function hmDefaultLevel() {
+  var me = hmRoster(HM_ME); if (!me) return 'you';
+  var nm = jrNorm(me.name);
+  var lead = Object.keys(SQUAD_DB).some(function(k) { return SQUAD_DB[k].leader && jrNorm(SQUAD_DB[k].leader) === nm; });
+  return lead ? 'squad' : 'you';
+}
+
+// ── Navigation inside Home ──
+function hmGo(level, key, rep, push) {
+  if (push !== false) HM_STACK.push({ level: HM_STATE.level, key: HM_STATE.key, rep: HM_STATE.rep });
+  HM_STATE = { level: level, key: key || '', rep: rep || '' };
+  renderHome(); var sc = document.getElementById('hm-scroll'); if (sc) sc.scrollTop = 0;
+}
+function hmTab(level) { HM_STACK = []; HM_STATE = { level: level, key: '', rep: '' }; renderHome(); }
+function hmBack() { var s = HM_STACK.pop(); if (s) HM_STATE = s; renderHome(); }
+function hmSetMode(m) { HM_MODE = m; renderHome(); }
+function hmOpen(tab) {
+  var mob = document.querySelector('.xii-mob-tab[data-tab="' + tab + '"]');
+  if (mob) xiiMobSwitch(tab, mob); else { var t = document.querySelector('.tab[onclick*="\'' + tab + '\'"]'); if (t) switchTab(tab, t); }
+  var sc = document.getElementById('xii-scroll-top'); window.scrollTo(0, 0);
+}
+
+// ── Rendering ──
+function hmBar(label, actual, goal, mode, big) {
+  var cls = hmColor(actual, goal, mode), pct = goal > 0 ? Math.min(100, Math.round(actual / goal * 100)) : 0;
+  return '<div class="hm-m' + (big ? ' big' : '') + '"><div class="hm-m-top"><span class="hm-m-l">' + label + '</span><span class="hm-m-v ' + cls + '">' + hmFmt(actual)
+    + (goal > 0 ? '<small> / ' + hmFmt(goal) + '</small>' : '') + '</span></div>'
+    + (goal > 0 ? '<div class="hm-bar"><i class="' + cls + '" style="width:' + pct + '%"></i></div>' : '') + '</div>';
+}
+function hmHeader(title, sub, act, goal, mode) {
+  return '<div class="hm-card"><div class="hm-card-t">' + jrEsc(title) + '</div>' + (sub ? '<div class="hm-card-s">' + jrEsc(sub) + '</div>' : '')
+    + hmBar('CS', act.CS, goal.CS || 0, mode) + hmBar('SRA', act.SRA, goal.SRA, mode, true)      // stage order: CS, SRA, CAP, IC
+    + hmBar('CAP', act.CAP, goal.CAP || 0, mode, true) + hmBar('IC', act.IC, goal.IC, mode, true) + '</div>';
+}
+function hmRow(name, sub, act, goal, mode, onclick) {
+  var sc = hmColor(act.SRA, goal.SRA, mode), cc = hmColor(act.CAP, goal.CAP || 0, mode), ic = hmColor(act.IC, goal.IC, mode);
+  return '<button type="button" class="hm-row"' + (onclick ? ' onclick="' + onclick + '"' : ' disabled') + '><span class="hm-row-main"><span class="hm-row-n">' + jrEsc(name) + '</span>'
+    + (sub ? '<span class="hm-row-s">' + jrEsc(sub) + '</span>' : '') + '</span>'
+    + '<span class="hm-row-v"><span class="' + sc + '"><em>SRA</em>' + hmFmt(act.SRA) + '</span><span class="' + cc + '"><em>CAP</em>' + hmFmt(act.CAP) + '</span><span class="' + ic + '"><em>IC</em>' + hmFmt(act.IC) + '</span></span>'
+    + (onclick ? '<span class="hm-chev">\u203A</span>' : '') + '</button>';
+}
+function hmSection(t) { return '<div class="hm-sec">' + t + '</div>'; }
+// CS and CAP have no goals of their own below office level. They are set from the SRA goal:
+// CS = SRA x cs_goal_ratio (default 1.2), CAP = SRA x cap_goal_ratio (default 0.8). Rounded per rep so pods/squads add up cleanly.
+function hmCsCapGoal(sra) {
+  var c = (typeof CONSUL_CONFIG !== 'undefined') ? CONSUL_CONFIG : {};
+  var rc = Number(c.cs_goal_ratio) > 0 ? Number(c.cs_goal_ratio) : 1.2, rp = Number(c.cap_goal_ratio) > 0 ? Number(c.cap_goal_ratio) : 0.8;
+  sra = Number(sra) || 0;
+  return { CS: sra > 0 ? Math.round(sra * rc) : 0, CAP: sra > 0 ? Math.round(sra * rp) : 0 };
+}
+function hmRepGoal(e, mode) { var s = repSraGoal(e, mode), x = hmCsCapGoal(s); return { CS: x.CS, SRA: s, CAP: x.CAP, IC: 0 }; }
+function hmGoalSum(list, mode) {
+  var t = { CS: 0, SRA: 0, CAP: 0, IC: 0 };
+  list.forEach(function(e) { var g = hmRepGoal(e, mode); t.CS += g.CS; t.SRA += g.SRA; t.CAP += g.CAP; });
+  return t;
+}
+function hmEsc1(s) { return String(s).replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+
+// Status (Rankings tab), progress toward the next status, and Recruiting Stars. Same on This week / This quarter.
+function hmTitleCase(t) { return String(t || '').toLowerCase().replace(/\b\w/g, function(c) { return c.toUpperCase(); }); }
+function hmStatusCard(id, ent) {
+  var rk = null; for (var i = 0; i < rankingsData.length; i++) if (String(rankingsData[i].id) === String(id)) { rk = rankingsData[i]; break; }
+  var h = '';
+  var q = QTD_MAP[id] || ent || {};
+  {
+    // Status is earned on IC alone. Progress uses the Totals-tab IC only (no Export-tab points).
+    var cur = String((rk && rk.currentRank) || 'NO STATUS').toUpperCase(), nextKey = RANK_NEXT[cur], th = nextKey ? RANK_THRESHOLDS[nextKey] : null;
+    h += hmSection('Status') + '<div class="hm-card"><div class="hm-card-t">' + jrEsc(hmTitleCase(cur)) + '</div>';
+    if (!th) h += '<div class="hm-card-s">Top status reached</div>';
+    else {
+      h += '<div class="hm-card-s">Progress to ' + jrEsc(hmTitleCase(nextKey)) + '</div>';
+      var bar = function(l, v, goal) { v = +v || 0; var pct = goal > 0 ? Math.min(100, Math.round(v / goal * 100)) : 100;
+        return '<div class="hm-m"><div class="hm-m-top"><span class="hm-m-l">' + l + '</span><span class="hm-m-v' + (v >= goal ? ' g' : '') + '">' + hmFmt(v) + '<small> / ' + goal + '</small></span></div><div class="hm-bar"><i class="' + (v >= goal ? 'g' : '') + '" style="width:' + pct + '%"></i></div></div>'; };
+      h += bar('IC THIS QUARTER', q.qtr_ic || 0, th.ic);
+    }
+    h += '</div>';
+  }
+  var stars = STARS_MAP[String(id)] || {};   // Stars tab only
+  if (stars.rec_stars || stars.rec_points != null) h += hmSection('Recruiting Stars') + '<div class="hm-card hm-stars">' + starRating(stars.rec_stars, stars.rec_points) + '</div>';
+  return h;
+}
+function hmBodyFor(st, me) {
+  var mode = HM_MODE, h = '';
+  var myEnt = WTD_MAP[HM_ME] || null;
+  var squad = me.squad || '', office = shortOffice(me.office);
+  var inSquad = function(sq) { return WTD_EMPLOYEES.filter(function(e) { return hmActive(e) && e.squad === sq; }); };
+  var sortReps = function(list, sq) {
+    var ld = (SQUAD_DB[sq] || {}).leader; ld = ld ? jrNorm(ld) : '';
+    return list.slice().sort(function(a, b) { return ((jrNorm(b.name) === ld) - (jrNorm(a.name) === ld)) || (hmVals(b, mode).SRA - hmVals(a, mode).SRA) || a.name.localeCompare(b.name); });
+  };
+  var repRows = function(list, sq) {
+    return sortReps(list, sq).map(function(e) {
+      var isLd = (SQUAD_DB[sq] || {}).leader && jrNorm(e.name) === jrNorm(SQUAD_DB[sq].leader);
+      return hmRow(e.name, isLd ? 'Leader' : '', hmVals(e, mode), hmRepGoal(e, mode), mode, "hmGo('rep','','" + hmEsc1(e.id) + "')");
+    }).join('');
+  };
+  if (st.level === 'rep') {
+    var e = WTD_MAP[st.rep], ro = hmRoster(st.rep) || {};
+    if (!e) return '<div class="hm-empty">No numbers found for this rep yet.</div>';
+    var v = hmVals(e, mode);
+    return hmHeader(e.name, [ro.squad, shortOffice(ro.office)].filter(Boolean).join(' \u00B7 '), v, hmRepGoal(e, mode), mode);
+  }
+  if (st.level === 'you') {
+    if (!myEnt) return '<div class="hm-empty">We don\u2019t have numbers for you yet this ' + (mode === 'wtd' ? 'week' : 'quarter') + '.</div>';
+    var mv = hmVals(myEnt, mode);
+    h += hmHeader(me.name, [squad, office].filter(Boolean).join(' \u00B7 '), mv, hmRepGoal(myEnt, mode), mode);
+    return h + hmStatusCard(HM_ME, myEnt);
+  }
+  if (st.level === 'pod') {
+    var pod = st.key || me.pod, sq = st.key ? '' : squad;
+    if (!pod) return '<div class="hm-empty">You\u2019re not in a pod. Your squad is the next level.</div>';
+    var members = WTD_EMPLOYEES.filter(function(e) { var r = hmRoster(e.id); return hmActive(e) && r && r.pod === pod && (!sq || r.squad === sq); });
+    return hmHeader('Pod \u00B7 ' + pod, squad, hmSum(members, mode), hmGoalSum(members, mode), mode) + hmSection('Members') + repRows(members, squad);
+  }
+  if (st.level === 'squad') {
+    var sk = st.key || squad;
+    if (!sk) return '<div class="hm-empty">No squad found for you yet.</div>';
+    var list = inSquad(sk), g2 = hmSquadGoals(sk, mode), ld = (SQUAD_DB[sk] || {}).leader;
+    h += hmHeader(sk, ld ? 'Leader: ' + ld : '', hmSum(list, mode), g2, mode);
+    var pods = {}; list.forEach(function(e) { var r = hmRoster(e.id); if (r && r.pod) (pods[r.pod] = pods[r.pod] || []).push(e); });
+    var pk = Object.keys(pods).sort();
+    if (pk.length) h += hmSection('Pods') + pk.map(function(p) {
+      return hmRow(p, pods[p].length + ' reps', hmSum(pods[p], mode), hmGoalSum(pods[p], mode), mode, "hmGo('pod','" + hmEsc1(p) + "')");
+    }).join('');
+    return h + hmSection('Reps') + repRows(list, sk);
+  }
+  if (st.level === 'office') {
+    var of = st.key || office;
+    if (!of) return '<div class="hm-empty">No office found for you yet.</div>';
+    var og = hmOfficeGoals(of, mode), oa = hmOfficeActual(of, mode);
+    h += hmHeader(of, 'Office', oa, { CS: og.CS || 0, SRA: og.SRA || 0, CAP: og.CAP || 0, IC: og.IC || 0 }, mode);
+    var sqs = {}; WTD_EMPLOYEES.forEach(function(e) { if (hmActive(e) && e.squad && shortOffice(e.office) === of) sqs[e.squad] = 1; });
+    return h + hmSection('Squads') + Object.keys(sqs).sort().map(function(k) {
+      return hmRow(k, '', hmSum(inSquad(k), mode), hmSquadGoals(k, mode), mode, "hmGo('squad','" + hmEsc1(k) + "')");
+    }).join('');
+  }
+  if (st.level === 'region') {
+    var rg = hmRegion(mode);
+    h += hmHeader(hmRegionLabel(), 'Region', rg.act, rg.goal, mode) + hmSection('Offices');
+    return h + WH_OFFICES.map(function(o) {
+      var og2 = hmOfficeGoals(o[0], mode);
+      return hmRow(o[0], '', hmOfficeActual(o[0], mode), { SRA: og2.SRA || 0, CAP: og2.CAP || 0, IC: og2.IC || 0 }, mode, "hmGo('office','" + hmEsc1(o[0]) + "')");
+    }).join('');
+  }
+  return '';
+}
+
+function renderHome() {
+  var host = document.getElementById('hm-body'); if (!host) return;
+  if (GW_ON && GW.me && GW.me.repId) HM_ME = String(GW.me.repId);
+  else if (HM_ME == null) HM_ME = hmLoad('consul_me');
+  var ready = ROSTER_EMPLOYEES.length > 0;
+  var me = HM_ME ? hmRoster(HM_ME) : null;
+  if (HM_ME && ready && !me) { HM_ME = null; hmStore('consul_me', null); }       // stored rep is no longer on the roster
+  var h = '';
+  if (HM_PENDING) {
+    h = '<div class="hm-login"><div class="jr-eyebrow">Is this you?</div><h2 class="jr-name">' + jrEsc(HM_PENDING.name) + '</h2>'
+      + '<button class="hm-btn pri" onclick="hmConfirm(true)">Yes, that\u2019s me</button><button class="hm-btn" onclick="hmConfirm(false)">No, go back</button></div>';
+  } else if (!HM_ME || !me) {
+    h = '<div class="hm-login"><div class="jr-eyebrow">Welcome</div><h2 class="jr-name">Who are you?</h2>'
+      + '<input id="hm-q" class="jr-input" type="tel" inputmode="tel" autocomplete="off" placeholder="Mobile number or Rep ID" onkeydown="if(event.key===\'Enter\')hmSignIn()">'
+      + '<button class="hm-btn pri" onclick="hmSignIn()"' + (ready ? '' : ' disabled') + '>' + (ready ? 'Continue' : 'Loading\u2026') + '</button>'
+      + '<div id="hm-msg" class="hm-msg"></div><div class="hm-note">Used only to find you. We\u2019ll remember this phone, so you won\u2019t be asked again.</div></div>';
+  } else {
+    var st = HM_STATE, hasPod = !!me.pod;
+    var levels = [['you', 'You'], hasPod ? ['pod', 'Pod'] : null, ['squad', 'Squad'], ['office', 'Office'], ['region', 'Region']].filter(Boolean);
+    var curTop = st.level === 'rep' ? (HM_STACK.length ? HM_STACK[0].level : 'squad') : st.level;
+    var drilled = HM_STACK.length > 0 || st.level === 'rep';
+    h = '<div class="jr-eyebrow">Hi, ' + jrEsc(String(me.name).split(' ')[0]) + '</div>'
+      + '<div class="hm-seg">' + levels.map(function(l) { return '<button type="button" class="' + (l[0] === curTop && !drilled ? 'on' : (l[0] === curTop ? 'on dim' : '')) + '" onclick="hmTab(\'' + l[0] + '\')">' + l[1] + '</button>'; }).join('') + '</div>'
+      + '<div class="hm-mode"><button type="button" class="' + (HM_MODE === 'wtd' ? 'on' : '') + '" onclick="hmSetMode(\'wtd\')">This week</button><button type="button" class="' + (HM_MODE === 'qtd' ? 'on' : '') + '" onclick="hmSetMode(\'qtd\')">This quarter</button></div>'
+      + (HM_STACK.length ? '<button type="button" class="jr-back" onclick="hmBack()">\u2039 Back</button>' : '')
+      + hmBodyFor(st, me)
+      + (fmtAsOf() ? '<div class="hm-note" style="text-align:center;margin-top:10px">' + fmtAsOf() + '</div>' : '')
+      + '<div class="hm-sec">More</div><div class="hm-links">'
+      + '<button type="button" onclick="hmOpen(\'countdown\')">Countdown</button><button type="button" onclick="hmOpen(\'calendar\')">Training calendar</button>'
+      + '<button type="button" onclick="hmOpen(\'journey\')">Rep Journey</button><button type="button" onclick="hmOpen(\'contacts\')">Corp contacts</button>'
+      + '<button type="button" onclick="openWeeklyHighlights()">Weekly highlights</button></div>'
+      + '<div id="hm-install"></div>'
+      + '<button type="button" class="hm-btn" onclick="hmSignOut()">Log out</button>';
+  }
+  host.innerHTML = h;
+  hmInstallHint();
+}
+
+// ── Corp contacts ──
+function renderContacts() {
+  var host = document.getElementById('ct-body'); if (!host) return;
+  if (!CONTACTS.length) { host.innerHTML = '<div class="hm-empty">No contacts yet. Add rows to the \u201CContacts\u201D tab of the sheet (Name, Title, Group, Phone, Email).</div>'; return; }
+  var groups = [], map = {};
+  CONTACTS.forEach(function(c) { var g = c.group || 'Contacts'; if (!map[g]) { map[g] = []; groups.push(g); } map[g].push(c); });
+  host.innerHTML = groups.map(function(g) {
+    return hmSection(jrEsc(g)) + map[g].map(function(c) {
+      var tel = String(c.phone || '').replace(/[^\d+]/g, '');
+      return '<div class="ct-card"><div class="ct-n">' + jrEsc(c.name) + '</div>' + (c.title ? '<div class="ct-t">' + jrEsc(c.title) + '</div>' : '')
+        + '<div class="ct-b">' + (tel ? '<a href="tel:' + jrEsc(tel) + '"><em>Call</em>' + jrEsc(c.phone) + '</a>' : '') + (c.email ? '<a href="mailto:' + jrEsc(c.email) + '"><em>Email</em>' + jrEsc(c.email) + '</a>' : '') + '</div></div>';
+    }).join('');
+  }).join('');
+}
+
+// ── Installable app (home-screen icon) ──
+var _hmInstallEvt = null;
+window.addEventListener('beforeinstallprompt', function(e) { e.preventDefault(); _hmInstallEvt = e; hmInstallHint(); });
+function hmIsStandalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }
+function hmInstallHint() {
+  var el = document.getElementById('hm-install'); if (!el) return;
+  if (hmIsStandalone() || hmLoad('consul_install_dismissed')) { el.innerHTML = ''; return; }
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (_hmInstallEvt) el.innerHTML = '<div class="hm-inst"><span>Put Consul on your home screen.</span><button type="button" onclick="hmInstall()">Install</button><button type="button" class="x" onclick="hmDismissInstall()">\u2715</button></div>';
+  else if (ios) el.innerHTML = '<div class="hm-inst"><span>To install: tap <b>Share</b>, then <b>Add to Home Screen</b>.</span><button type="button" class="x" onclick="hmDismissInstall()">\u2715</button></div>';
+  else el.innerHTML = '';
+}
+function hmInstall() { if (_hmInstallEvt) { _hmInstallEvt.prompt(); _hmInstallEvt = null; hmInstallHint(); } }
+function hmDismissInstall() { hmStore('consul_install_dismissed', '1'); hmInstallHint(); }
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+  window.addEventListener('load', function() { navigator.serviceWorker.register('sw.js').catch(function() {}); });
+}
+
+// On a phone, open on Home instead of Overview (once data has loaded).
+function hmWeeklyFromMenu() {   // phone menu: Weekly Highlights replaces the Overview page
+  var mob = document.querySelector('.xii-mob-tab[data-tab="home"]'); if (mob) xiiMobSwitch('home', mob);
+  openWeeklyHighlights();
+}
+function hmLoadTick() {   // 10 → 0 follows real progress (sheet requests started), not a timer
+  var el = document.getElementById('app-count'); if (!el) return;
+  el.textContent = Math.max(0, 10 - Math.floor(Math.min(_loadN, LOAD_TOTAL) / LOAD_TOTAL * 10));
+}
+function hmHideLoading() { var el = document.getElementById('app-loading'); if (!el || el.classList.contains('done')) return; el.classList.add('done'); setTimeout(function() { el.style.display = 'none'; }, 350); }
+setTimeout(hmHideLoading, 25000);   // never leave someone staring at the spinner if a request hangs
+window.addEventListener('error', function() { setTimeout(hmHideLoading, 4000); });
+function hmAutoStart() {
+  if (!(window.matchMedia && matchMedia('(max-width:480px)').matches)) return;
+  var mob = document.querySelector('.xii-mob-tab[data-tab="' + (GW_ON && gwRole() === 'hr' ? 'journey' : 'home') + '"]');
+  if (mob) xiiMobSwitch('home', mob);
 }
 
 // ── POD SNAPSHOT ─────────────────────────────────────────────────────────────
@@ -7109,9 +7594,10 @@ function ob_getFiltered() {
     if (q && !`${emp.name} ${emp.mobile} ${emp.referral} ${emp.leader} ${emp.squad} ${emp.notes}`.toLowerCase().includes(q)) return false;
     if (fStat) {
       const s = emp.status.trim().toUpperCase();
-      const knownStatuses = ['HIRED','YES','QUIT','PENDING','NO SHOW','SCHEDULED','ZOOM','NO'];
+      const knownStatuses = ['HIRED','YES','QUIT','PENDING','NO SHOW','SCHEDULED INTERVIEW','SCHED ZOOM','SCHEDULED','ZOOM','OFFER SENT','TRANSFER','ONBOARDING EXPIRED','NO'];
       if (fStat === 'Other' && knownStatuses.includes(s)) return false;
-      if (fStat !== 'Other' && s !== fStat.toUpperCase()) return false;
+      const ALIAS = { 'SCHEDULED': 'SCHEDULED INTERVIEW', 'ZOOM': 'SCHED ZOOM' };   // rows typed before the rename still match
+      if (fStat !== 'Other' && (ALIAS[s] || s) !== fStat.toUpperCase()) return false;
     }
     if (fOffice && emp.office !== fOffice) return false;
     if (fLeader && (emp.leader || emp.squad || '').trim() !== fLeader) return false;
@@ -7154,8 +7640,10 @@ function ob_statusBadge(s) {
   if (v === 'QUIT')      return `<span class="badge badge-quit">QUIT</span>`;
   if (v === 'PENDING')   return `<span class="badge badge-pending">PENDING</span>`;
   if (v === 'NO SHOW')   return `<span class="badge badge-noshow">NO SHOW</span>`;
-  if (v === 'SCHEDULED') return `<span class="badge badge-scheduled">SCHEDULED</span>`;
-  if (v === 'ZOOM')      return `<span class="badge badge-zoom">ZOOM</span>`;
+  if (v === 'SCHEDULED INTERVIEW' || v === 'SCHEDULED') return `<span class="badge badge-scheduled">SCHEDULED INTERVIEW</span>`;
+  if (v === 'SCHED ZOOM' || v === 'ZOOM') return `<span class="badge badge-zoom">SCHED ZOOM</span>`;
+  if (v === 'TRANSFER')  return `<span class="badge badge-transfer">TRANSFER</span>`;
+  if (v === 'ONBOARDING EXPIRED') return `<span class="badge badge-expired">ONBOARDING EXPIRED</span>`;
   if (v === 'NO')          return `<span class="badge badge-no">NO</span>`;
   if (v === 'OFFER SENT')  return `<span class="badge badge-offersent">OFFER SENT</span>`;
   return s ? `<span class="badge badge-other">${s}</span>` : '';
@@ -7352,6 +7840,13 @@ function ob_fromInputDate(d) {
   return d;
 }
 
+var ob_imAddr0 = '';
+function ob_copyAddress() {
+  var v = document.getElementById('ob-im-address').value || '', b = document.getElementById('ob-im-addr-copy');
+  var done = function() { if (b) { b.textContent = 'Copied'; setTimeout(function() { b.textContent = 'Copy'; }, 1500); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done, done);
+  else { var t = document.getElementById('ob-im-address'); t.select(); try { document.execCommand('copy'); } catch (e) {} done(); }
+}
 function ob_openInfoModal(id) {
   const emp = ob_employees.find(e => String(e.id) === String(id));
   if (!emp) return;
@@ -7368,6 +7863,8 @@ function ob_openInfoModal(id) {
   document.getElementById('ob-im-referral').value = emp.referral      || '';
   document.getElementById('ob-im-leader').value   = emp.leader        || '';
   document.getElementById('ob-im-notes').value    = emp.notes         || '';
+  document.getElementById('ob-im-address').value  = emp.address       || '';
+  ob_imAddr0 = emp.address || '';
   const hdWrap = document.getElementById('ob-im-hiredate-wrap');
   const hdVal  = document.getElementById('ob-im-hiredate');
   if (emp.startDate) {
@@ -7410,6 +7907,9 @@ function ob_saveInfoModal() {
   emp.referral      = document.getElementById('ob-im-referral').value.trim();
   emp.leader        = document.getElementById('ob-im-leader').value.trim();
   emp.notes         = document.getElementById('ob-im-notes').value.trim();
+  var newAddr = document.getElementById('ob-im-address').value.trim();
+  var addrChanged = newAddr !== String(ob_imAddr0 || '').trim();   // only write the address if it was edited (ConveYour owns it otherwise)
+  if (addrChanged) emp.address = newAddr;
   if (emp._sheetRow) {
     obWriteCells(emp, [
       [OB_COL.name,          emp.name],
@@ -7420,13 +7920,18 @@ function ob_saveInfoModal() {
       [OB_COL.referral,      emp.referral],
       [OB_COL.leader,        emp.leader],
       [OB_COL.notes,         emp.notes]
-    ]);
+    ].concat(addrChanged ? [[OB_COL.address, emp.address]] : []));
   }
   ob_closeInfoModal();
   ob_showToast('✓ ' + ob_cap(emp.name) + ' — saved');
   ob_renderTable();
 }
 
+// Email used for the rep's sign-in code: what the candidate typed on the form, trimmed and lowercased. '' when missing or not an email.
+function ob_loginEmail(emp) {
+  var e = String((emp && (emp.email || emp.homeEmail)) || '').trim().toLowerCase();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : '';
+}
 function ob_sendToRoster(id) {
   const eid = id || ob_infoModalId;
   const emp = ob_employees.find(e => String(e.id) === String(eid));
@@ -7443,7 +7948,7 @@ function ob_sendToRoster(id) {
     leader:    emp.leader    || '',
     pod:       '',
     mobile:    emp.mobile    || '',
-    email:     '',            // left blank — Onboarding only has a personal email; add the Sunrun email later
+    email:     ob_loginEmail(emp),   // the candidate's own email from Onboarding; the 6-digit sign-in code goes here
     address:   emp.address   || '',
     recruiter: emp.referral  || '',
     status:    'Active'
@@ -7458,6 +7963,7 @@ function ob_sendToRoster(id) {
     office:    newRep.office,
     squad:     newRep.squad,
     mobile:    newRep.mobile,
+    email:     newRep.email,
     address:   newRep.address,
     recruiter: newRep.recruiter
   }).then(function(ok) {
@@ -7518,7 +8024,7 @@ function ob_syncNewHires() {
 // ── STATS ──────────────────────────────────────────────────────────────────
 function ob_updateStats() {
   const all = ob_employees;
-  const knownStatuses = ['HIRED','YES','QUIT','PENDING','NO SHOW','SCHEDULED','ZOOM','NO'];
+  const knownStatuses = ['HIRED','YES','QUIT','PENDING','NO SHOW','SCHEDULED INTERVIEW','SCHED ZOOM','SCHEDULED','ZOOM','OFFER SENT','TRANSFER','ONBOARDING EXPIRED','NO'];
   const _el_ob_s_total = document.getElementById('ob-s-total'); if (_el_ob_s_total) _el_ob_s_total.textContent = all.length;
   const _el_ob_s_hired = document.getElementById('ob-s-hired'); if (_el_ob_s_hired) _el_ob_s_hired.textContent = all.filter(e => e.status.trim().toUpperCase() === 'HIRED').length;
   const _el_ob_s_yes = document.getElementById('ob-s-yes'); if (_el_ob_s_yes) _el_ob_s_yes.textContent = all.filter(e => e.status.trim().toUpperCase() === 'YES').length;
@@ -7597,11 +8103,11 @@ function ob_toggleCheck(id, field, statusOverride) {
 
   // Auto-advance status when key milestones are checked ON
   if (emp[field]) {
-    const STATUS_RANK = { '': 0, 'NO': 1, 'NO SHOW': 2, 'ZOOM': 3, 'SCHEDULED': 4, 'PENDING': 5, 'YES': 6, 'OFFER SENT': 7, 'QUIT': 8, 'HIRED': 9 };
+    const STATUS_RANK = { '': 0, 'NO': 1, 'NO SHOW': 2, 'ZOOM': 3, 'SCHED ZOOM': 3, 'SCHEDULED': 4, 'SCHEDULED INTERVIEW': 4, 'PENDING': 5, 'YES': 6, 'OFFER SENT': 7, 'QUIT': 8, 'TRANSFER': 8, 'ONBOARDING EXPIRED': 8, 'HIRED': 9 };
     const curRank = STATUS_RANK[(emp.status || '').trim().toUpperCase()] ?? 0;
 
     const autoStatus = statusOverride ? statusOverride
-                     : field === 'infoCall' ? 'Zoom'
+                     : field === 'infoCall' ? 'Sched Zoom'
                      : field === 'bgClear'   ? 'Hired'
                      : null;
 
@@ -7702,7 +8208,7 @@ function ob_bgClearToRoster(emp) {
 }
 
 // ── EDIT CELL ──────────────────────────────────────────────────────────────
-const ob_STATUS_OPTIONS = ['YES','Offer Sent','Hired','Quit','Pending','Scheduled','No Show','Zoom','NO'];
+const ob_STATUS_OPTIONS = ['YES','NO','No Show','Scheduled Interview','Hired','Sched Zoom','Quit','Pending','Offer Sent','Transfer','Onboarding Expired'];
 
 function ob_editStatusCell(td, id) {
   if (td.querySelector('select')) return;
@@ -7903,7 +8409,7 @@ function ob_srOpenAndMark() {
       if (!emp.infoCall) {
         ob_toggleCheck(String(ob_srCurrentEid), 'infoCall', 'YES');
       } else if ((emp.status || '').trim().toUpperCase() !== 'YES') {
-        const RANK = { '': 0, 'NO': 1, 'NO SHOW': 2, 'ZOOM': 3, 'SCHEDULED': 4, 'PENDING': 5, 'YES': 6, 'OFFER SENT': 7, 'QUIT': 8, 'HIRED': 9 };
+        const RANK = { '': 0, 'NO': 1, 'NO SHOW': 2, 'ZOOM': 3, 'SCHED ZOOM': 3, 'SCHEDULED': 4, 'SCHEDULED INTERVIEW': 4, 'PENDING': 5, 'YES': 6, 'OFFER SENT': 7, 'QUIT': 8, 'TRANSFER': 8, 'ONBOARDING EXPIRED': 8, 'HIRED': 9 };
         if ((RANK[(emp.status || '').trim().toUpperCase()] ?? 0) < RANK.YES) {
           emp.status = 'YES';
           ob_showToast(`${ob_cap(emp.name)} — Status: YES`);
@@ -8097,7 +8603,7 @@ function buildSIFromRepPerf() {
   }
   if (!Object.keys(RANKINGS_MAP).length) {
     const emptyEl = document.getElementById('si-empty-state');
-    if (emptyEl) { emptyEl.textContent = 'Awaiting Rankings data from Sheets…'; emptyEl.style.display = 'block'; }
+    if (emptyEl) { emptyEl.textContent = 'Awaiting Status data from Sheets…'; emptyEl.style.display = 'block'; }
     return;
   }
 
@@ -8111,7 +8617,7 @@ function buildSIFromRepPerf() {
 
   if (!eligible.length) {
     const emptyEl = document.getElementById('si-empty-state');
-    if (emptyEl) { emptyEl.textContent = 'No Status Chasers found.'; emptyEl.style.display = 'block'; }
+    if (emptyEl) { emptyEl.textContent = 'No Rookies found.'; emptyEl.style.display = 'block'; }
     return;
   }
 
@@ -8119,7 +8625,8 @@ function buildSIFromRepPerf() {
     const roster = rosterById[id] || {};
     const qtd    = QTD_MAP[id]   || {};
     const qsra   = qtd.qtdpts_sra != null ? qtd.qtdpts_sra : (qtd.qtr_sra != null ? qtd.qtr_sra : '');
-    const qic    = qtd.qtdpts_ic  != null ? qtd.qtdpts_ic  : (qtd.qtr_ic  != null ? qtd.qtr_ic  : '');
+    // New report: IC is measured in official Quarter Rep Points (fractions count). Old report: IC QTR volume.
+    const qic    = qtd.qtr_points != null ? qtd.qtr_points : (qtd.qtdpts_ic != null ? qtd.qtdpts_ic : (qtd.qtr_ic != null ? qtd.qtr_ic : ''));
     const sraRem = qsra !== '' ? (parseFloat(qsra) - 7) : '';
     const icRem  = qic  !== '' ? (parseFloat(qic)  - 3) : '';
     return {
@@ -8129,11 +8636,15 @@ function buildSIFromRepPerf() {
       'Office':      roster.office || '',
       'In Combine':  (()=>{ const rk=(RANKINGS_MAP[id]||{}).currentRank||''; return (rk.toUpperCase()==='IN COMBINE'||rk.toUpperCase()==='COMBINE')?'TRUE':''; })(),
       'QSRA':        qsra !== '' ? String(qsra) : '',
-      'QIC':         qic  !== '' ? String(qic)  : '',
+      'QIC':         qic  !== '' ? String(Math.round(parseFloat(qic) * 100) / 100) : '',
       'SRA Remaining': sraRem !== '' ? String(sraRem) : '',
-      'IC Remaining':  icRem  !== '' ? String(icRem)  : '',
+      'IC Remaining':  icRem  !== '' ? String(Math.round(icRem * 100) / 100) : '',
     };
   }).filter(r => r['Name']); // drop any IDs not in roster
+  const siPts = QTD_EMPLOYEES.some(e => e.qtr_points != null);
+  const siHdr = document.getElementById('si-progress-hdr');
+  if (siHdr) siHdr.innerHTML = 'Progress <span style="opacity:.45;font-size:.75em;letter-spacing:1px">SRA /12 · ' + (siPts ? 'POINTS /3' : 'IC /3') + '</span>';
+  const siQ = document.getElementById('si-qic-hdr'); if (siQ) siQ.textContent = siPts ? 'PTS' : 'QIC';
 
   // Sort by QSRA descending (default sort for Status Incentive tab)
   allData.sort((a, b) => (parseFloat(b['QSRA']) || 0) - (parseFloat(a['QSRA']) || 0));
@@ -8212,8 +8723,8 @@ function renderTable() {
     tbody.innerHTML = '';
     const hasRankings = Object.keys(RANKINGS_MAP).length > 0;
     empty.textContent = hasRankings
-      ? 'All reps currently qualify for Status Chasers — see Rankings for QTD progress.'
-      : 'Awaiting Rankings data from Sheets…';
+      ? 'No Rookies on this list. Everyone here has already earned Level 1 — see the Status tab for progress.'
+      : 'Awaiting Status data from Sheets…';
     empty.style.display = 'block';
     const fc = document.getElementById('si-footer-count');
     if (fc) fc.textContent = '— 0 records';
@@ -8408,7 +8919,7 @@ function deleteRow(id) {
 }
 
 // ── GAME CHANGERS TAB ─────────────────────────────────────────────────────────
-// Fully namespaced with gc_ prefix — mirrors Status Chasers but pulls from
+// Fully namespaced with gc_ prefix — mirrors Rookies but pulls from
 // the dedicated "Game Changers" sheet tab.
 
 let gc_allData = [];
@@ -8794,19 +9305,11 @@ function rkProgressBar(r) {
   const nextKey = RANK_NEXT[cur];
   if (!nextKey) return '<span style="color:var(--text-muted);font-family:Helvetica Neue,Helvetica,Arial,sans-serif;font-size:10px;letter-spacing:1px">MAX RANK</span>';
   const thresh = RANK_THRESHOLDS[nextKey];
-  const sraPct  = thresh.sra > 0 ? Math.min(100, Math.round((r.sraPoints  / thresh.sra)  * 100)) : 100;
   const icPct   = thresh.ic  > 0 ? Math.min(100, Math.round((r.qInstalls  / thresh.ic)   * 100)) : 100;
   const col     = RANK_COLOR[nextKey] || 'var(--cyan-light)';
   const nextLabel = nextKey === 'FRANCHISE' ? 'Franchise' : nextKey.charAt(0) + nextKey.slice(1).toLowerCase();
   return `<div style="display:flex;flex-direction:column;gap:8px;min-width:220px">
     <div style="font-family:Helvetica Neue,Helvetica,Arial,sans-serif;font-size:10px;letter-spacing:2px;color:${col};text-transform:uppercase;margin-bottom:2px">→ ${nextLabel}</div>
-    <div style="display:flex;align-items:center;gap:9px">
-      <span style="font-family:Helvetica Neue,Helvetica,Arial,sans-serif;font-size:10px;color:var(--text-muted);width:24px">SRA</span>
-      <div style="flex:1;height:6px;background:rgba(255,255,255,0.08);border-radius:3px;position:relative">
-        <div style="position:absolute;left:0;top:0;height:6px;border-radius:3px;width:${sraPct}%;background:${col};transition:width .4s"></div>
-      </div>
-      <span style="font-family:Helvetica Neue,Helvetica,Arial,sans-serif;font-size:11px;color:${sraPct>=100?col:'var(--text-muted)'};width:44px;text-align:right">${r.sraPoints}/${thresh.sra}</span>
-    </div>
     <div style="display:flex;align-items:center;gap:9px">
       <span style="font-family:Helvetica Neue,Helvetica,Arial,sans-serif;font-size:10px;color:var(--text-muted);width:24px">IC</span>
       <div style="flex:1;height:6px;background:rgba(255,255,255,0.08);border-radius:3px;position:relative">
@@ -8824,7 +9327,7 @@ function renderRankings() {
   if (!tbody) return;
 
   if (!rankingsData.length) {
-    tbody.innerHTML = `<tr><td colspan="10"><div class="empty-state">Upload the Export CSV on the Data tab to load rankings</div></td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10"><div class="empty-state">Upload the Export CSV on the Data tab to load status</div></td></tr>`;
     if (statsBar) statsBar.innerHTML = '';
     if (footer) footer.textContent = '■ No data loaded';
     return;
@@ -8854,15 +9357,15 @@ function renderRankings() {
       const ta = RK_TIER[(a.currentRank||'').toUpperCase()] ?? 0;
       const tb = RK_TIER[(b.currentRank||'').toUpperCase()] ?? 0;
       if (ta !== tb) return (tb - ta) * rkSortDir;
-      return (b.sraPoints||0) - (a.sraPoints||0);
+      return (b.qInstalls||0) - (a.qInstalls||0);
     }
     let va = a[rkSortCol] ?? '', vb = b[rkSortCol] ?? '';
     if (typeof va === 'string') va = va.toLowerCase();
     if (typeof vb === 'string') vb = vb.toLowerCase();
     if (va < vb) return -rkSortDir;
     if (va > vb) return  rkSortDir;
-    // tiebreaker: SRA points descending
-    return (b.sraPoints||0) - (a.sraPoints||0);
+    // tiebreaker: installs descending
+    return (b.qInstalls||0) - (a.qInstalls||0);
   });
 
   // Stats bar
@@ -8894,7 +9397,6 @@ function renderRankings() {
       <td>${rkPaceArrow(r.currentRank, r.rankPace)}</td>
       <td class="td-num ${r.llPoints > 0 ? 'pos' : 'nil'}">${r.llPoints || '—'}</td>
       <td class="td-num ${r.qInstalls > 0 ? 'pos' : 'nil'}">${r.qInstalls || '—'}</td>
-      <td class="td-num ${r.sraPoints > 0 ? 'pos' : 'nil'}">${r.sraPoints || '—'}</td>
       <td class="td-num ${r.careerIC > 0 ? 'pos' : 'nil'}">${r.careerIC || '—'}</td>
       <td>${rkTitleBadge(r.title)}</td>
       <td class="td-office-tag"><span class="office-dot" style="background:${OFFICE_COLORS[r.office]||'#5A9EA0'}"></span>${r.office}</td>
@@ -8907,18 +9409,16 @@ function renderRankings() {
 function renderRankingsMobile(data) {
   var list = document.getElementById('rankings-mobile-list');
   if (!list) return;
-  if (!data.length) { list.innerHTML = '<div style="padding:24px;color:var(--text-muted);text-align:center;font-size:13px">No rankings data</div>'; return; }
+  if (!data.length) { list.innerHTML = '<div style="padding:24px;color:var(--text-muted);text-align:center;font-size:13px">No status data</div>'; return; }
   var html = '';
   for (var i = 0; i < data.length; i++) {
     var r = data[i];
     var oc = OFFICE_COLORS[r.office] || '#888';
     var badge = r.currentRank ? rkRankBadge(r.currentRank) : '';
     var llp = r.llPoints != null ? Math.round(r.llPoints*10)/10 : '—';
-    var sra = r.sraPoints != null ? Math.round(r.sraPoints*10)/10 : '—';
     var qi  = r.qInstalls != null ? Math.round(r.qInstalls*10)/10 : '—';
-    var statCell = '<div style="display:grid;grid-template-columns:repeat(3,46px);gap:4px;flex-shrink:0;text-align:center">'
+    var statCell = '<div style="display:grid;grid-template-columns:repeat(2,46px);gap:4px;flex-shrink:0;text-align:center">'
       + '<div><div style="font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--cyan-dark)">LLP</div><div style="font-size:15px;font-weight:700;color:var(--off-white)">' + llp + '</div></div>'
-      + '<div><div style="font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--cyan-dark)">SRA</div><div style="font-size:15px;font-weight:700;color:var(--off-white)">' + sra + '</div></div>'
       + '<div><div style="font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--cyan-dark)">Q Inst</div><div style="font-size:15px;font-weight:700;color:var(--off-white)">' + qi + '</div></div>'
       + '</div>';
     html += '<div style="display:flex;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border2);gap:10px;cursor:pointer" onclick="openRepModal(' + r.id + ')">'
@@ -8940,12 +9440,171 @@ function renderRankingsMobile(data) {
 const SHEETS_API_KEY = 'AIzaSyCpVnUmNfuldsnJ5BotzSSo89aVehuoctk';
 // SHEETS_ID and SHEETS_BASE are defined at top via CONSUL_CONFIG alias block — do not redeclare here
 
+
+// ══════════════════════════════════════════════════════════════════════════════
+// GATEWAY — when CONSUL_CONFIG.gateway_url is set, everything goes through the
+// Consul Gateway (Apps Script) instead of reading the Sheet directly:
+//   sign-in (key, or phone/ID + emailed code) → signed session → role-filtered data.
+// With no gateway_url the app behaves exactly as before (public Sheet + API key).
+// ══════════════════════════════════════════════════════════════════════════════
+var GW_URL = (typeof CONSUL_CONFIG !== 'undefined' && CONSUL_CONFIG.gateway_url) || '';
+var GW_ON  = !!GW_URL;
+var GW = { token: null, me: null, tabs: null, promise: null, ident: '' };
+var GW_ROLE_TABS = {                       // desktop tabs each role may open ('*' = all)
+  rep:    ['home', 'contacts', 'countdown', 'calendar'],
+  hr:     ['onboard-employee', 'journey'],
+  leader: '*',                              // everything except Onboard
+  owner:  '*'
+};
+var GW_MOB_ITEMS = {                       // phone menu items each role sees
+  rep:    ['home', 'weekly', 'countdown', 'calendar', 'contacts', 'logout'],
+  hr:     ['journey', 'logout'],
+  leader: ['home', 'weekly', 'countdown', 'calendar', 'journey', 'contacts', 'logout'],
+  owner:  ['home', 'weekly', 'countdown', 'calendar', 'journey', 'contacts', 'data', 'logout']
+};
+function gwRole() { return (GW.me && GW.me.role) || ''; }
+function gwTabAllowed(id) {
+  if (!GW_ON) return true;
+  var r = GW_ROLE_TABS[gwRole()];
+  if (!r) return false;
+  if (r === '*') return !(gwRole() === 'leader' && id === 'onboard-employee');
+  return r.indexOf(id) > -1;
+}
+function gwSave() { try { localStorage.setItem('consul_gw', JSON.stringify({ token: GW.token, me: GW.me })); } catch (e) {} }
+function gwLoadSaved() {
+  try { var j = JSON.parse(localStorage.getItem('consul_gw') || 'null'); if (j && j.token && j.me) { GW.token = j.token; GW.me = j.me; return true; } } catch (e) {}
+  return false;
+}
+function gwLogout() {
+  try { localStorage.removeItem('consul_gw'); localStorage.removeItem('consul_me'); } catch (e) {}
+  GW.token = null; GW.me = null; GW.tabs = null; GW.promise = null;
+  location.reload();
+}
+async function gwCall(body, ms) {
+  var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  var timer = ctl ? setTimeout(function() { ctl.abort(); }, ms || 45000) : null;
+  try {
+    var res = await fetch(GW_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined });
+    var j = await res.json();
+    if (j && j.error === 'auth' && body.token) { gwLogout(); }
+    return j;
+  } catch (e) {
+    return { ok: false, error: 'Could not reach the server. Check your connection and try again.' };
+  } finally { if (timer) clearTimeout(timer); }
+}
+function gwData() {
+  if (!GW.promise) {
+    gwStartCountdown();
+    GW.promise = gwCall({ action: 'data', token: GW.token }).then(function(r) {
+      if (!r.ok) { GW.promise = null; throw new Error(r.error || 'data'); }
+      GW.tabs = r.tabs; if (r.me) { GW.me = r.me; gwSave(); }
+      return r;
+    });
+  }
+  return GW.promise;
+}
+async function gwTabResponse(tab) {
+  await gwData();
+  var values = (GW.tabs && GW.tabs[tab]) || [];
+  return { ok: true, status: 200, json: async function() { return { values: values }; } };
+}
+var _gwCdTimer = null;
+function gwStartCountdown() {            // 10 → 0 while the single data request runs
+  var n = 10, el = document.getElementById('app-count');
+  if (_gwCdTimer) clearInterval(_gwCdTimer);
+  if (el) el.textContent = n;
+  _gwCdTimer = setInterval(function() { n = Math.max(0, n - 1); if (el) el.textContent = n; if (n === 0) { clearInterval(_gwCdTimer); _gwCdTimer = null; } }, 1000);
+}
+// ---- sign-in screen ----
+function gwMsg(t, ok) { var m = document.getElementById('gw-msg'); if (m) { m.textContent = t || ''; m.className = 'gw-msg' + (ok ? ' ok' : ''); } }
+function gwShowLogin() {
+  var el = document.getElementById('gw-login'); if (!el) return;
+  var lg = document.getElementById('gw-logo');
+  if (lg && !lg.innerHTML && typeof CONSUL_CONFIG !== 'undefined' && CONSUL_CONFIG.logo_svg) {
+    var ls = CONSUL_CONFIG.logo_svg; lg.innerHTML = (typeof ls === 'object') ? (document.documentElement.classList.contains('light') || document.body.classList.contains('light') ? (ls.light || ls.dark) : (ls.dark || ls.light)) : ls;
+  }
+  el.classList.add('open');
+  setTimeout(function() { var i = document.getElementById('gw-ident'); if (i) i.focus(); }, 50);
+}
+function gwBack() {
+  document.getElementById('gw-step2').style.display = 'none';
+  document.getElementById('gw-step1').style.display = '';
+  document.getElementById('gw-code').value = ''; gwMsg('');
+}
+function gwBusy(id, on, label) { var b = document.getElementById(id); if (!b) return; b.disabled = on; if (label) b.textContent = label; }
+async function gwSubmit1() {
+  var v = (document.getElementById('gw-ident').value || '').trim();
+  if (!v) { gwMsg('Enter your mobile number, Rep ID, or access key.'); return; }
+  gwMsg(''); gwBusy('gw-go1', true, 'One moment…');
+  var isKey = /[A-Za-z]/.test(v);
+  var r = await gwCall(isKey ? { action: 'login_key', key: v } : { action: 'login_start', identifier: v });
+  gwBusy('gw-go1', false, 'Continue');
+  if (!r.ok) { gwMsg(r.error || 'Something went wrong.'); return; }
+  if (isKey) { GW.token = r.token; GW.me = r.me; gwSave(); gwLoginDone(); return; }
+  GW.ident = v;
+  document.getElementById('gw-step1').style.display = 'none';
+  document.getElementById('gw-step2').style.display = '';
+  gwMsg(r.message || '', true);
+  setTimeout(function() { var c = document.getElementById('gw-code'); if (c) c.focus(); }, 50);
+}
+async function gwSubmit2() {
+  var c = (document.getElementById('gw-code').value || '').replace(/\D/g, '');
+  if (c.length !== 6) { gwMsg('Enter the 6-digit code from your email.'); return; }
+  gwMsg(''); gwBusy('gw-go2', true, 'Checking…');
+  var r = await gwCall({ action: 'login_verify', identifier: GW.ident, code: c });
+  gwBusy('gw-go2', false, 'Sign in');
+  if (!r.ok) { gwMsg(r.error || 'That code did not work.'); return; }
+  GW.token = r.token; GW.me = r.me; gwSave(); gwLoginDone();
+}
+var _gwLoginResolve = null;
+function gwLoginDone() {
+  var el = document.getElementById('gw-login'); if (el) el.classList.remove('open');
+  if (_gwLoginResolve) { var f = _gwLoginResolve; _gwLoginResolve = null; f(true); }
+}
+function gwEnsureLogin() {                 // resolves once there is a session
+  if (GW.token || gwLoadSaved()) return Promise.resolve(true);
+  return new Promise(function(resolve) { _gwLoginResolve = resolve; gwShowLogin(); });
+}
+// ---- role → what the page shows ----
+function gwApplyRole() {
+  var role = gwRole();
+  document.body.classList.remove('role-rep', 'role-hr', 'role-leader', 'role-owner');
+  document.body.classList.add('role-' + role);
+  var canEdit = (role === 'owner' || role === 'hr');
+  sheetsAuthToken = canEdit ? 'gateway' : null;
+  document.querySelectorAll('.tab').forEach(function(t) {
+    var m = /switchTab\('([^']+)'/.exec(t.getAttribute('onclick') || '');
+    if (m) t.classList.toggle('gw-hide', !gwTabAllowed(m[1]));
+  });
+  var items = GW_MOB_ITEMS[role] || [];
+  document.querySelectorAll('.xii-mob-tab[data-tab]').forEach(function(t) { t.classList.toggle('gw-hide', items.indexOf(t.getAttribute('data-tab')) < 0); });
+  var btn = document.getElementById('gis-signin-btn');             // desktop: Enable Edits becomes Sign out
+  if (btn) {
+    btn.textContent = '⏻ Sign out' + (GW.me && GW.me.name ? ' · ' + GW.me.name.split(' ')[0] : '');
+    btn.setAttribute('onclick', 'gwLogout()'); btn.onclick = gwLogout;
+    btn.style.color = 'var(--cyan-light)'; btn.style.borderColor = 'var(--border)';
+  }
+  // land on the right first page
+  var first = document.querySelector('.tab:not(.gw-hide)');
+  if (role === 'rep') { var h = document.querySelector('.tab-home'); if (h) switchTab('home', h); }
+  else if (role === 'hr') { var o = document.querySelector('.tab[onclick*="onboard-employee"]'); if (o) switchTab('onboard-employee', o); }
+}
+function gwWriteResult(r) {
+  if (r && r.ok) return true;
+  showSyncBanner('Save failed: ' + ((r && r.error) || 'error'), true);
+  return false;
+}
+
+var _loadN = 0, LOAD_TOTAL = 22;   // sheet requests started so far / expected in a normal load
 function sheetsUrl(tab) {
+  _loadN++; if (!GW_ON) hmLoadTick();
+  if (GW_ON) return 'gw:' + tab;
   return SHEETS_BASE + '/' + SHEETS_ID + '/values/' + encodeURIComponent(tab)
     + '?valueRenderOption=UNFORMATTED_VALUE&key=' + SHEETS_API_KEY;
 }
 
 function fetchWithTimeout(url, ms) {
+  if (GW_ON && typeof url === 'string' && url.indexOf('gw:') === 0) return gwTabResponse(url.slice(3));
   ms = ms || 8000;
   return Promise.race([
     fetch(url),
@@ -8954,6 +9613,7 @@ function fetchWithTimeout(url, ms) {
 }
 
 function sleep(ms) {
+  if (GW_ON) ms = 0;
   return new Promise(function(resolve) { setTimeout(resolve, ms); });
 }
 
@@ -9105,6 +9765,7 @@ function showSyncBanner(msg, isError) {
     banner.addEventListener('click', function() { banner.style.opacity = '0'; });
     document.body.appendChild(banner);
   }
+  if (GW_ON && /Enable Edits|enable edits/.test(msg)) msg = 'Your access is view-only.';
   banner.textContent = msg;
   banner.style.background = isError ? 'rgba(180,30,30,0.96)' : 'rgba(29,158,117,0.92)';
   banner.style.color = '#fff';
@@ -9123,11 +9784,12 @@ async function fetchSheetsData(opts) {
   // opts.skipOnboarding = true  — skip Onboarding re-fetch to preserve _sheetRow
   //                               values needed for checkbox/status write-back.
   opts = opts || {};
+  if (GW_ON) GW.promise = null;          // always ask the gateway for fresh data on each full sync
   showSyncBanner('Syncing live data...');
   var errors = [];
 
   try {
-    var rRes  = await fetch(sheetsUrl('Roster'));
+    var rRes  = await fetchWithTimeout(sheetsUrl('Roster'));
     if (!rRes.ok) throw new Error('HTTP ' + rRes.status);
     var rJson = await rRes.json();
     var rValues = rJson.values || [];
@@ -9149,7 +9811,7 @@ async function fetchSheetsData(opts) {
   } catch(e) { errors.push('Roster: ' + e.message); }
 
   try {
-    var sRes  = await fetch(sheetsUrl('Squad Structure'));
+    var sRes  = await fetchWithTimeout(sheetsUrl('Squad Structure'));
     if (!sRes.ok) throw new Error('HTTP ' + sRes.status);
     var sJson = await sRes.json();
     var squads = sheetsRowsToObjects(sJson.values || []).map(squadRowToEntry).filter(Boolean);
@@ -9177,7 +9839,7 @@ async function fetchSheetsData(opts) {
   // checkbox/status write-back operations.
   if (!opts.skipOnboarding) {
     try {
-      var oRes  = await fetch(sheetsUrl('Onboarding'));
+      var oRes  = await fetchWithTimeout(sheetsUrl('Onboarding'));
       if (!oRes.ok) throw new Error('HTTP ' + oRes.status);
       var oJson = await oRes.json();
       var obRows = sheetsRowsToObjects(oJson.values || [])
@@ -9208,42 +9870,71 @@ async function fetchSheetsData(opts) {
     WTD_EMPLOYEES.length = 0;
     QTD_EMPLOYEES.length = 0;
     var rosterById = Object.fromEntries(ROSTER_EMPLOYEES.map(function(e){ return [e.id, e]; }));
-    qpRows.forEach(function(r) {
-      var id = String(r['employee id'] || r['id'] || '').trim();
-      if (!id || !/^\d+$/.test(id)) return;
-      var ro = rosterById[id] || {};
-      var qtdCs = csvNum(r['cs qtr'] || r['cs_qtr'] || 0) || csvNum(r['cs week'] || 0);
-      var entry = {
+    // The QTD Points tab comes in two layouts. Old: Employee Id, CS Week, SRA QTR, QTR Status ...
+    // New (Rep Quarter Volume report): Rep Id, Cs Volume Weekly, Sra Volume Quarterly, Quarter Status, Quarter Rep Points ...
+    // Every column accepts either name, so either report can be loaded.
+    var qpNew = qpRows.length > 0 && ('rep id' in qpRows[0]);
+    function qpv(r, oldK, newK) { return r[oldK] !== undefined ? r[oldK] : r[newK]; }
+    function qpHas(r, k) { return r[k] !== undefined && String(r[k]).trim() !== ''; }
+    DATA_ASOF = null;
+    function qpEntry(id, ro, r) {
+      var qtdCs = csvNum(qpv(r, 'cs qtr', 'cs volume quarterly') || 0) || csvNum(qpv(r, 'cs week', 'cs volume weekly') || 0);
+      return {
         id:             id,
         name:           ro.name   || id,
         squad:          ro.squad  || '',
         office:         ro.office || '',
         status:         ro.status || '',
         wtd_ac:         0, knocks: 0, pitches: 0, hours_knocked: 0,
-        wtd_cs:         csvNum(r['cs week']),
-        wtd_sra:        csvNum(r['sra week']),
-        wtd_cap:        csvNum(r['cap week']),
-        wtd_ic:         csvNum(r['ic week']),
+        wtd_cs:         csvNum(qpv(r, 'cs week', 'cs volume weekly')),
+        wtd_sra:        csvNum(qpv(r, 'sra week', 'sra volume weekly')),
+        wtd_cap:        csvNum(qpv(r, 'cap week', 'cap volume weekly')),
+        wtd_ic:         csvNum(qpv(r, 'ic week', 'ic volume weekly')),
         qtd_cs:         qtdCs,
-        qtd_sra:        csvNum(r['sra qtr']),
-        qtd_cap:        csvNum(r['cap qtr']),
-        qtd_ic:         csvNum(r['ic qtr']),
-        qtr_sra:        csvNum(r['sra qtr']),
-        qtr_cap:        csvNum(r['cap qtr']),
-        qtr_ic:         csvNum(r['ic qtr']),
-        qtdpts_sra:     csvNum(r['sra qtr']),
-        qtdpts_ic:      csvNum(r['ic qtr']),
-        qtr_status:     String(r['qtr status']      || ''),
-        rolling_status: String(r['rolling status']  || ''),
+        qtd_sra:        csvNum(qpv(r, 'sra qtr', 'sra volume quarterly')),
+        qtd_cap:        csvNum(qpv(r, 'cap qtr', 'cap volume quarterly')),
+        qtd_ic:         csvNum(qpv(r, 'ic qtr', 'ic volume quarterly')),
+        qtr_sra:        csvNum(qpv(r, 'sra qtr', 'sra volume quarterly')),
+        qtr_cap:        csvNum(qpv(r, 'cap qtr', 'cap volume quarterly')),
+        qtr_ic:         csvNum(qpv(r, 'ic qtr', 'ic volume quarterly')),
+        qtdpts_sra:     csvNum(qpv(r, 'sra qtr', 'sra volume quarterly')),
+        qtdpts_ic:      csvNum(qpv(r, 'ic qtr', 'ic volume quarterly')),
+        qtr_status:     String(qpv(r, 'qtr status', 'quarter status') || ''),
+        rolling_status: String(r['rolling status'] || ''),
         days_since_sra: csvNum(r['days since last sra']),
-        counts_towards_club: String(r['counts towards club+%'] || r['counts towards club %'] || r['counts towards club'] || '').trim().toUpperCase(),
+        counts_towards_club: String(r['counts towards club+%'] || r['counts towards club %'] || r['counts towards club'] || r['counts towards status'] || '').trim().toUpperCase(),
+        // New report only (null when the column is not there):
+        qtr_points:     qpHas(r, 'quarter rep points') ? csvNum(r['quarter rep points']) : null,   // official status points toward Level 1, 2, 3 ...
+        ic_assist_wtd:  qpHas(r, 'ic assist volume weekly') ? csvNum(r['ic assist volume weekly']) : null,
+        ic_assist_qtr:  qpHas(r, 'ic assist volume quarterly') ? csvNum(r['ic assist volume quarterly']) : null,
+        flag_termed:    String(r['flag termed'] || '').trim().toUpperCase(),
         status_change:  '',
         rec_points:     null,
         rec_stars:      ''
       };
+    }
+    var qpSeen = {};
+    qpRows.forEach(function(r) {
+      var id = String(r['employee id'] || r['id'] || r['rep id'] || '').trim();
+      if (!id || !/^\d+$/.test(id)) return;
+      if (qpNew && ROSTER_EMPLOYEES.length && !rosterById[id]) return;   // the new report covers every region; keep only our roster
+      if (!DATA_ASOF && qpHas(r, 'dt_week')) DATA_ASOF = r['dt_week'];
+      qpSeen[id] = 1;
+      var entry = qpEntry(id, rosterById[id] || {}, r);
       WTD_EMPLOYEES.push(entry);
       QTD_EMPLOYEES.push(Object.assign({}, entry));
     });
+    // The new report leaves out reps with no quarterly volume at all (the old one listed them as "Not Started").
+    // Add a zero row for each of those roster reps so every tab still lists them.
+    if (qpNew) {
+      ROSTER_EMPLOYEES.forEach(function(ro) {
+        if (qpSeen[ro.id] || /^(termed|transferred)$/i.test(String(ro.status || '').trim())) return;
+        var z = qpEntry(ro.id, ro, {});
+        z.qtr_points = 0; z.ic_assist_qtr = 0; z.ic_assist_wtd = 0;
+        WTD_EMPLOYEES.push(z);
+        QTD_EMPLOYEES.push(Object.assign({}, z));
+      });
+    }
     buildPerfMaps();
   } catch(e) { errors.push('QTD Points: ' + e.message); }
 
@@ -9392,6 +10083,7 @@ async function fetchSheetsData(opts) {
       var star = String(r['current star'] || '').trim();
       if (star) stMap[id].rec_stars = star;
     });
+    STARS_MAP = stMap;
     Object.keys(stMap).forEach(function(id) { var qtd = QTD_MAP[id]; if (qtd) { qtd.rec_points = stMap[id].rec_points; qtd.rec_stars = stMap[id].rec_stars; } });
   } catch(e) { errors.push('Stars: ' + e.message); }
 
@@ -9490,6 +10182,26 @@ async function fetchSheetsData(opts) {
                event: String(r['event'] || '').trim().toLowerCase(), item: String(r['item'] || '').trim(), value: String(r['value'] || '').trim() };
     }).filter(function(x) { return x.item && (x.id || x.mobile); });
   } catch(e) { errors.push('Training Progress: ' + e.message); }
+  try {
+    await sleep(350);
+    var ctRes = await fetchWithTimeout(sheetsUrl('Contacts'), 15000);
+    if (!ctRes.ok) throw new Error('HTTP ' + ctRes.status);
+    CONTACTS = sheetsRowsToObjects((await ctRes.json()).values || []).map(function(r) {
+      // Works for both layouts: Name|Title|Group|Phone|Email and the RunX layout Category|Name|Description|Phone|Email|Hours|Order|Visible
+      return { name: String(r['name'] || '').trim(), title: String(r['title'] || r['role'] || r['description'] || '').trim(),
+               group: String(r['group'] || r['department'] || r['category'] || '').trim(),
+               phone: String(r['phone'] || r['mobile'] || '').trim(), email: String(r['email'] || '').trim(),
+               _hide: /^(no|n|hide|hidden|false)$/i.test(String(r['visible'] || '').trim()), _order: Number(r['order']) || 0 };
+    }).filter(function(c) { return c.name && !c._hide; })
+      .map(function(c, i) { c._i = i; return c; })
+      .sort(function(a, b) { return (a._order - b._order) || (a._i - b._i); });
+  } catch(e) { CONTACTS = []; /* tab is optional */ }
+  try {
+    await sleep(350);
+    var inRes = await fetchWithTimeout(sheetsUrl('Info'), 15000);
+    if (!inRes.ok) throw new Error('HTTP ' + inRes.status);
+    applyInfoTab(sheetsRowsToObjects((await inRes.json()).values || []));
+  } catch(e) { /* tab is optional: the config's office_meeting_info stays in effect */ }
 
   // ── New Hires ────────────────────────────────────────────────────────────────
   try {
@@ -9503,15 +10215,6 @@ async function fetchSheetsData(opts) {
     if (nhRows.length) { NEW_HIRE_EMPLOYEES.length = 0; nhRows.forEach(function(e){ NEW_HIRE_EMPLOYEES.push(e); }); }
     ob_syncNewHires();
   } catch(e) { errors.push('New Hires: ' + e.message); }
-
-  // ── Install List (Self Gen calculation) ──────────────────────────────────────
-  try {
-    var ilRes = await fetchWithTimeout(sheetsUrl('Install List'));
-    if (!ilRes.ok) throw new Error('HTTP ' + ilRes.status);
-    var ilRows = sheetsRowsToObjects((await ilRes.json()).values || []);
-    if (ilRows.length) { INSTALL_LIST.length = 0; ilRows.forEach(function(r){ r['office'] = shortOffice(r['office'] || ''); INSTALL_LIST.push(r); }); }
-    if (typeof renderLeadershipPulse === 'function') renderLeadershipPulse(null);
-  } catch(e) { errors.push('Install List: ' + e.message); }
 
   // ── QTD_Assists (pre-totaled per rep — replaces old Install List assist calc) ─
   try {
@@ -9534,20 +10237,6 @@ async function fetchSheetsData(opts) {
       CLOSED_DEALS_MAP[id] = Math.min(6, Math.max(0, parseInt(r['count'] || r['closed deals'] || 0) || 0));
     });
   } catch(e) { /* tab may not exist yet — silently ignore */ }
-
-  // ── Game Changers ─────────────────────────────────────────────────────────────
-  try {
-    var gcRes = await fetchWithTimeout(sheetsUrl('Game Changers'));
-    if (!gcRes.ok) throw new Error('HTTP ' + gcRes.status);
-    var gcRows = sheetsRowsToObjects((await gcRes.json()).values || []).map(function(r) {
-      var id = String(r['employee id'] || r['rep id'] || r['id'] || '').trim();
-      if (!id) return null;
-      var sraGoal = parseFloat(r['sra goal']||'') || null;
-      var icGoal  = parseFloat(r['ic goal'] ||'') || null;
-      return { 'employee id': id, name: String(r['name']||''), office: shortOffice(String(r['office']||'')), qsra: r['qsra']||r['sra']||'', qic: r['qic']||r['ic']||'', sra_goal: sraGoal, ic_goal: icGoal };
-    }).filter(Boolean);
-    if (gcRows.length) { GC_EMPLOYEES.length = 0; gcRows.forEach(function(e){ GC_EMPLOYEES.push(e); }); }
-  } catch(e) { errors.push('Game Changers: ' + e.message); }
 
   purgeExcludedReps();
 
@@ -9632,7 +10321,9 @@ async function fetchSheetsData(opts) {
 }
 
 (async function initDashboard() {
+  if (GW_ON) { await gwEnsureLogin(); }
   await fetchSheetsData();
+  if (GW_ON) { gwApplyRole(); }
   // Default both date inputs to today
   var _today = new Date().toISOString().slice(0, 10);
   document.getElementById('wtd-date-input').value = _today;
@@ -9653,6 +10344,9 @@ async function fetchSheetsData(opts) {
   applyColPrefs('wtd');
   applyColPrefs('qtd');
   populateSquadSelects();
+  renderHome();
+  hmAutoStart();
+  hmHideLoading();
 })();
 
 // ── WTD GOALS PANEL ─────────────────────────────────────────────────────────
@@ -9828,7 +10522,7 @@ function openRepModal(repId) {
 
     ${rkFull.llPoints != null ? `
     <div class="rm-section">
-      <div class="rm-section-title">Rankings</div>
+      <div class="rm-section-title">Status</div>
       <div class="rm-stat-grid">
         ${statBox('LLP',        rkFull.llPoints,  null)}
         ${statBox('Q Installs', rkFull.qInstalls, null)}
@@ -9897,7 +10591,6 @@ document.addEventListener('keydown', function(e) {
         <select id="ob-mf-office" style="background:rgba(255,255,255,0.05);border:0.5px solid rgba(170,221,221,0.25);color:var(--off-white);font-family:Helvetica Neue,sans-serif;font-size:15px;padding:10px 12px;outline:none;width:100%;box-sizing:border-box;color-scheme:dark;">
           <option value="">— Select —</option>
           <option>Riverside</option>
-          <option>Newport Beach</option>
           <option>Orange County</option>
           <option>Inland OC</option>
         </select></div>
@@ -9949,14 +10642,17 @@ document.addEventListener('keydown', function(e) {
   </div>
   <select class="ctrl-select" id="ob-filterStatus" onchange="ob_renderTable()">
     <option value="">All Statuses</option>
-    <option value="Hired">Hired</option>
     <option value="YES">YES</option>
+    <option value="NO">NO</option>
+    <option value="No Show">No Show</option>
+    <option value="Scheduled Interview">Scheduled Interview</option>
+    <option value="Hired">Hired</option>
+    <option value="Sched Zoom">Sched Zoom</option>
     <option value="Quit">Quit</option>
     <option value="Pending">Pending</option>
-    <option value="Scheduled">Scheduled</option>
-    <option value="No Show">No Show</option>
-    <option value="Zoom">Zoom</option>
-    <option value="NO">NO</option>
+    <option value="Offer Sent">Offer Sent</option>
+    <option value="Transfer">Transfer</option>
+    <option value="Onboarding Expired">Onboarding Expired</option>
     <option value="Other">Other</option>
   </select>
   <select class="ctrl-select" id="ob-filterOffice" onchange="ob_renderTable()">
@@ -10048,7 +10744,6 @@ document.addEventListener('keydown', function(e) {
           <option value="">— Select —</option>
           <option value="Riverside">Riverside</option>
           <option value="Orange County">Orange County</option>
-          <option value="Newport Beach">Newport Beach</option>
           <option value="Inland OC">Inland OC</option>
           <option value="Other">Other</option>
         </select>
@@ -10064,6 +10759,13 @@ document.addEventListener('keydown', function(e) {
       <div class="form-group">
         <label>Referral</label>
         <input id="ob-im-referral" placeholder="Referred by">
+      </div>
+      <div class="form-group full">
+        <label>Address <span style="color:var(--text-muted);font-size:10px;font-weight:400;letter-spacing:0;text-transform:none;">— from ConveYour</span></label>
+        <div style="display:flex;gap:8px;">
+          <input id="ob-im-address" placeholder="Street, City, State ZIP" style="flex:1;min-width:0;">
+          <button type="button" class="btn btn-outline" id="ob-im-addr-copy" style="padding:4px 14px;font-size:11px;white-space:nowrap;" onclick="ob_copyAddress()">Copy</button>
+        </div>
       </div>
       <div class="form-group full">
         <label>Notes</label>
@@ -10096,13 +10798,16 @@ document.addEventListener('keydown', function(e) {
         <label>Status</label>
         <select id="ob-f-status">
           <option value="YES">YES</option>
+          <option value="NO">NO</option>
+          <option value="No Show">No Show</option>
+          <option value="Scheduled Interview">Scheduled Interview</option>
           <option value="Hired">Hired</option>
+          <option value="Sched Zoom">Sched Zoom</option>
           <option value="Quit">Quit</option>
           <option value="Pending">Pending</option>
-          <option value="Scheduled">Scheduled</option>
-          <option value="No Show">No Show</option>
-          <option value="Zoom">Zoom</option>
-          <option value="NO">NO</option>
+          <option value="Offer Sent">Offer Sent</option>
+          <option value="Transfer">Transfer</option>
+          <option value="Onboarding Expired">Onboarding Expired</option>
           <option value="">Other</option>
         </select>
       </div>
@@ -10132,7 +10837,6 @@ document.addEventListener('keydown', function(e) {
           <option value="">— Select Office —</option>
           <option value="Riverside">Riverside</option>
           <option value="Orange County">Orange County</option>
-          <option value="Newport Beach">Newport Beach</option>
           <option value="Inland OC">Inland OC</option>
           <option value="Other">Other</option>
         </select>
@@ -10284,7 +10988,6 @@ document.addEventListener('keydown', function(e) {
       <div class="rk-chk-panel" id="rk-panel-office">
         <label class="rk-chk-item checked"><input type="checkbox" id="rkc-office-all" checked onchange="rkChkAll('office')"> All Offices</label>
         <label class="rk-chk-item"><input type="checkbox" id="rkc-office-rv"  value="Riverside"     onchange="rkChkChange('office')"> Riverside</label>
-        <label class="rk-chk-item"><input type="checkbox" id="rkc-office-nb"  value="Newport Beach" onchange="rkChkChange('office')"> Newport Beach</label>
         <label class="rk-chk-item"><input type="checkbox" id="rkc-office-oc"  value="Orange County" onchange="rkChkChange('office')"> Orange County</label>
       </div>
     </div>
@@ -10327,7 +11030,6 @@ document.addEventListener('keydown', function(e) {
           <th onclick="rkSort('rankPace')">Rank Pace <span class="sa">↕</span></th>
           <th onclick="rkSort('llPoints')" class="td-num">Points <span class="sa">↕</span></th>
           <th onclick="rkSort('qInstalls')" class="td-num">Q Installs <span class="sa">↕</span></th>
-          <th onclick="rkSort('sraPoints')" class="td-num">SRA Pts <span class="sa">↕</span></th>
           <th onclick="rkSort('careerIC')" class="td-num">Career IC <span class="sa">↕</span></th>
           <th onclick="rkSort('title')">Title <span class="sa">↕</span></th>
           <th onclick="rkSort('office')">Office <span class="sa">↕</span></th>
@@ -10748,6 +11450,16 @@ function renderProductivity() {
 
 
 <!-- ── IN COMBINE 2 TAB ── -->
+<div class="tab-panel" id="panel-home">
+  <div class="hm-scroll" id="hm-scroll"><div class="hm-wrap" id="hm-body"></div></div>
+  <div class="footer-bar"><span class="footer-count">HOME</span><span class="footer-brand">■ XII — BUILDING CULTURE FORWARD ■</span></div>
+</div>
+
+<div class="tab-panel" id="panel-contacts">
+  <div class="hm-scroll"><div class="hm-wrap"><div class="jr-eyebrow">Corp contacts</div><h2 class="jr-name">Who to call.</h2><div id="ct-body"></div></div></div>
+  <div class="footer-bar"><span class="footer-count">CONTACTS</span><span class="footer-brand">■ XII — BUILDING CULTURE FORWARD ■</span></div>
+</div>
+
 <div class="tab-panel" id="panel-journey">
   <div class="jr-scroll" id="jr-scroll">
     <div class="jr-wrap">
@@ -11211,6 +11923,7 @@ async function sheetsArchiveToTerminated(emp) {
   return await sheetsAppendRow('Terminated', row);
 }
 async function sendDeleteNotification(emp) {
+  if (GW_ON) return;   // the gateway emails the owner when a row is deleted
   if (!sheetsAuthToken) return; // silently skip if not signed in
 
   // Detect whether this is an onboarding or roster employee
@@ -11312,6 +12025,11 @@ async function sendDeleteNotification(emp) {
 // ── SHEETS: delete a row by sheet row number ──────────────────────────────────
 async function sheetsDeleteRow(sheetRow) {
   if (!sheetsAuthToken) return;
+  if (GW_ON) {
+    var okd = gwWriteResult(await gwCall({ action: 'delete_row', token: GW.token, tab: 'Onboarding', row: sheetRow }));
+    if (okd) ob_employees.forEach(function(e) { if (e._sheetRow && e._sheetRow > sheetRow) e._sheetRow--; });
+    return okd;
+  }
   // batchUpdate deleteRange requires the sheetId for Onboarding tab
   const ONBOARDING_SHEET_ID = 1523967309;
   var url = 'https://sheets.googleapis.com/v4/spreadsheets/' + SHEETS_ID + ':batchUpdate';
@@ -11362,6 +12080,11 @@ var currentUserEmail = '';
 // ── SHEETS: delete a row from the Roster tab (gid=0) ─────────────────────────
 async function sheetsDeleteRosterRow(sheetRow) {
   if (!sheetsAuthToken) return;
+  if (GW_ON) {
+    var okr = gwWriteResult(await gwCall({ action: 'delete_row', token: GW.token, tab: 'Roster', row: sheetRow }));
+    if (okr) { ROSTER_EMPLOYEES.forEach(function(e) { if (e._sheetRow && e._sheetRow > sheetRow) e._sheetRow--; }); showSyncBanner('✓ Employee moved to Terminated log'); }
+    return okr;
+  }
   const ROSTER_SHEET_ID = 0;
   var url = 'https://sheets.googleapis.com/v4/spreadsheets/' + SHEETS_ID + ':batchUpdate';
   try {
@@ -11519,7 +12242,7 @@ window.addEventListener('load', function() { setTimeout(initGIS, 500); });
 // ── AUTH UI ───────────────────────────────────────────────────────────────────
 function updateAuthUI(signedIn) {
   var btn = document.getElementById('gis-signin-btn');
-  if (!btn) return;
+  if (!btn || GW_ON) return;
   if (signedIn) {
     btn.textContent = '● Sheets Live';
     btn.style.color = '#2DC48E';
@@ -11563,6 +12286,11 @@ function flushWriteQueue() {
 function obNorm(s)  { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); }
 function obPhone(s) { return String(s || '').replace(/\D/g, '').slice(-10); }
 async function obReadRange(range) {
+  if (GW_ON) {
+    var gr = await gwCall({ action: 'read', token: GW.token, range: range });
+    if (!gr.ok) throw new Error('read ' + (gr.error || ''));
+    return gr.values || [];
+  }
   var url = 'https://sheets.googleapis.com/v4/spreadsheets/' + SHEETS_ID
           + '/values/' + encodeURIComponent(range);
   var res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + sheetsAuthToken } });
@@ -11717,6 +12445,10 @@ async function rosterWriteField(emp, field, value) {
 
 // ── CORE WRITE: single-cell update ───────────────────────────────────────────
 async function sheetsWriteCell(tab, row, col, value) {
+  if (GW_ON) {
+    if (!sheetsAuthToken) { showSyncBanner('Your access is view-only.', true); return false; }
+    return gwWriteResult(await gwCall({ action: 'write', token: GW.token, tab: tab, row: row, col: col, value: value }));
+  }
   if (!sheetsAuthToken) {
     showSyncBanner('Sign in to enable edits  →  click "Enable Edits"', true);
     return false;
@@ -11756,6 +12488,10 @@ async function sheetsWriteCell(tab, row, col, value) {
 
 // ── CORE WRITE: append a new row ─────────────────────────────────────────────
 async function sheetsAppendRow(tab, values) {
+  if (GW_ON) {
+    if (!sheetsAuthToken) { showSyncBanner('Your access is view-only.', true); return false; }
+    return gwWriteResult(await gwCall({ action: 'append', token: GW.token, tab: tab, values: values }));
+  }
   if (!sheetsAuthToken) {
     showSyncBanner('Sign in to enable edits  →  click "Enable Edits"', true);
     return false;
@@ -11851,7 +12587,7 @@ window.addEventListener('DOMContentLoaded', function() {
   // who signed in within the last 55 minutes.
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem('xii_auth') || 'null'); } catch(e) {}
-  if (saved && saved.email && saved.token && saved.level === 'edit' && saved.expires > Date.now()) {
+  if (!GW_ON && saved && saved.email && saved.token && saved.level === 'edit' && saved.expires > Date.now()) {
     currentUserEmail = saved.email;
     sheetsAuthToken  = saved.token;
     updateAuthUI(true);
@@ -12001,6 +12737,7 @@ function xiiReportBug() {
 
 // ── GMAIL — NEW HIRE NOTIFICATION ────────────────────────────────────────────
 async function ob_gmailNewHire(emp) {
+  if (GW_ON) return;   // retired
   const name      = ob_cap(emp.name)    || '—';
   const mobile    = emp.mobile          || '—';
   const email     = emp.email || emp.homeEmail || '—';
@@ -12154,6 +12891,51 @@ function xii_fmtPhone(raw) {
 }
 
 
+// ── INFO TAB → office address and meeting times ──
+// Reads the "Your office" rows (Office address, Meeting times) of the Info tab, per office, and
+// overrides CONSUL_CONFIG.office_meeting_info so a move or schedule change is a sheet edit only.
+function infoStrip(md) { return String(md || '').replace(/\[[^\]]*\]\([^)]*\)/g, '').replace(/\*\*/g, ''); }
+function infoParseAddress(md) {
+  return infoStrip(md).replace(/^\s*Address:\s*/i, '').split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean).join(', ');
+}
+function infoParseMeetings(md) {                      // bullets like "- Day and time: Tuesday 11:00am"
+  var out = [];
+  infoStrip(md).split(/\r?\n/).forEach(function(l) {
+    l = l.replace(/^\s*[-*\u2022]\s*/, '').replace(/^\s*Day and time:\s*/i, '').trim();
+    if (!l) return;
+    var m = /^(.*?)\s+(\d{1,2}(?::\d{2})?\s*[ap]m)\s*$/i.exec(l);
+    out.push(m ? { day: m[1].trim(), time: m[2].replace(/\s+/g, '').toLowerCase() } : { day: l, time: '' });
+  });
+  return out;
+}
+function applyInfoTab(rows) {
+  var byOffice = {};
+  rows.forEach(function(r) {
+    if (!/^(yes|y|true|1|x)$/i.test(String(r['visible'] || '').trim())) return;
+    var office = String(r['office'] || '').trim(), title = String(r['title'] || '').trim().toLowerCase();
+    if (!office || /^all$/i.test(office)) return;
+    var o = byOffice[office] = byOffice[office] || {};
+    if (title === 'office address') o.address = infoParseAddress(r['content']);
+    if (title === 'meeting times') o.meetings = infoParseMeetings(r['content']);
+  });
+  Object.keys(byOffice).forEach(function(office) {
+    var o = byOffice[office], cur = OFFICE_MEETING_INFO[office] || {}, next = Object.assign({}, cur);
+    if (o.address) next.address = o.address;
+    if (o.meetings && o.meetings.length) {
+      var times = o.meetings.map(function(m) { return m.time; }), same = times.every(function(t) { return t === times[0]; });
+      var days = o.meetings.map(function(m) { return m.day; });
+      next.days = days.length > 1 ? days.slice(0, -1).join(', ') + ' and ' + days[days.length - 1] : days[0];
+      next.time = same ? (times[0] || '') : '';
+      next.when = same ? '' : o.meetings.map(function(m) { return m.day + (m.time ? ' at ' + m.time : ''); }).join(' and ');   // different times per day
+    }
+    OFFICE_MEETING_INFO[office] = next;
+  });
+}
+function infoMeetingFor(office) {   // case-insensitive office lookup, falling back to the first office
+  var k = Object.keys(OFFICE_MEETING_INFO).filter(function(x) { return x.toLowerCase() === String(office || '').trim().toLowerCase(); })[0];
+  return OFFICE_MEETING_INFO[k] || Object.values(OFFICE_MEETING_INFO)[0] || {};
+}
+
 // ── BG CLEAR SMS ──────────────────────────────────────────────────────────────
 // Fires when BG checkbox is checked. Replaces old 4-message sequence.
 // Pulls meeting info from OFFICE_MEETING_INFO keyed by the rep's office.
@@ -12163,11 +12945,10 @@ function ob_sendBGClearSMS(emp) {
   const office     = emp.office || '';
   const adminFull  = ADMIN_DISPLAY_NAME || 'Admin';
   const adminFirst = adminFull.split(' ')[0];
-  const mtg        = OFFICE_MEETING_INFO[office] || Object.values(OFFICE_MEETING_INFO)[0] || {};
-  const days    = mtg.days    || 'TBD';
-  const time    = mtg.time    || 'TBD';
+  const mtg        = infoMeetingFor(office);
   const address = mtg.address || 'TBD';
-  const text = `Congratulations, your background check was approved and you should have a Sunrun login from OKTA in your inbox. Once you sign in to OKTA, you can order uniforms in the RunX Store, start training at RunX Learning, and log hours worked in Workday. You should also start coming to our meetings. The meetings are at ${address} on ${days} at ${time}. Text me back if you have any questions. - ${adminFirst}`;
+  const when    = mtg.when ? 'on ' + mtg.when : 'on ' + (mtg.days || 'TBD') + ' at ' + (mtg.time || 'TBD');   // "on Tuesday and Thursday at 11:00am"
+  const text = `Congratulations, your background check was approved and you should have a Sunrun login from OKTA in your inbox. Once you sign in to OKTA, you can order uniforms in the RunX Store, start training at RunX Learning, and log hours worked in Workday. You should also start coming to our meetings. The meetings are at ${address} ${when}. Text me back if you have any questions. - ${adminFirst}`;
   xii_sendSMS([{
     toLabel: name,
     phone: xii_fmtPhone(phone),
