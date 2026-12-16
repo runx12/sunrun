@@ -1,13 +1,12 @@
 // ══════════════════════════════════════════════════════════════════════════════
 // CONSUL_CONFIG — Sunrun / Generic Regional Config
 //
-// This is the Sunrun-branded default configuration for Consul.
-// It is designed to work out of the box for any Sunrun region without
-// customization. Office-specific branches should copy this file, rename it
-// consul-config.js, and update the fields marked ← UPDATE.
+// The Sunrun-branded default configuration for Consul. Copy it for any new
+// office or demo, rename the copy consul-config.js, and update the fields marked
+// ← UPDATE.
 //
-// Do NOT edit index.html for office-specific values — all customization
-// lives here.
+// Do NOT edit index.html for office-specific values. All customization lives here.
+// Meeting times and addresses come from the Info tab in the Google Sheet, not from here.
 //
 // Logo: Place RunXLogo_Black_SVG.svg alongside index.html. The dashboard
 // references it as ./RunXLogo_Black_SVG.svg and renders it via CSS fill
@@ -19,6 +18,7 @@ const CONSUL_CONFIG = {
   // ── Identity ───────────────────────────────────────────────────────────────
   brand:          'SUNRUN',
   primary_label:  'Orange County',                   // Label shown on Overview primary progress block
+  region_label:   'Sunrun Region',                   // ← UPDATE — shown on Weekly Highlights graphics and the mobile Region screen
   tagline:        'LIFE RUNS ON CLEAN ENERGY',       // Footer tagline
 
   // SVG wordmark — injected into header and auth screen by applyBranding().
@@ -28,42 +28,35 @@ const CONSUL_CONFIG = {
   // ── Credentials ────────────────────────────────────────────────────────────
   // ← UPDATE these for each new office deployment
   sheets_id:        '1Awy-KgfNtf8IBAZf-nY8pmv26n0juNk28IRTfN0usn4',
+  // The gateway is the only thing that reads the Sheet. Same gateway for every team
+  // that shares this Sheet. Leave blank only for the old direct-to-Sheets mode.
+  gateway_url:      'https://script.google.com/macros/s/AKfycbz6McnAqzA5jkACp_9KuFnJaUOSRUdvEqNyq8rYcu5dKbVv62KuCzlNHQie7mxU3ElhOA/exec',
   oauth_client_id:  '824495442632-o4v639jl9rcsj7dq2fgvfcr6joj98s2c.apps.googleusercontent.com',
 
   // ── Admin Contact ──────────────────────────────────────────────────────────
-  // ← UPDATE for each new office — controls SMS alerts and delete notifications
+  // ← UPDATE for each new office — controls alerts and delete notifications
   admin_email:          'admin@sunrun.com',          // ← UPDATE
   admin_phone:          '0000000000',                // ← UPDATE (10-digit, no dashes)
   office_admin_email:   'admin@sunrun.com',          // ← UPDATE
   office_admin_phone:   '0000000000',                // ← UPDATE
 
-  admin_display_name:   'Admin Name',                // ← UPDATE — used in onboarding SMS sign-off
+  admin_display_name:   'Admin Name',                // ← UPDATE — used in onboarding sign-off
   hr_sms_number:        '(000) 000-0000',            // ← UPDATE — HR text number for I-9/BG help
 
   // ── Offices ────────────────────────────────────────────────────────────────
-  // ← UPDATE for each new region — primary offices and comparison offices
-  offices:          ['Orange County', 'Newport Beach'],
+  // ← UPDATE for each new region — primary offices and comparison offices.
+  // Names must match the Sheet exactly.
+  offices:          ['Orange County'],
   compare_offices:  ['Riverside'],
 
   // ── Office Colors ──────────────────────────────────────────────────────────
-  // Mapped to Sunrun brand palette. Update keys if office names change.
+  // Mapped to the Sunrun brand palette. Add a key for every office in the region.
   office_colors: {
     'Orange County': '#EE8C66',   // Sunrun Orange
-    'Newport Beach': '#A5C9FF',   // Sky Blue
     'Riverside':     '#49517D',   // Light Navy
+    'Newport Beach': '#A5C9FF',   // Sky Blue (reserved: not an active office right now)
+    'Palm Springs':  '#7BC8A4',   // Green (reserved: not an active office yet)
   },
-
-  // ── Meeting Info ───────────────────────────────────────────────────────────
-  // ← UPDATE per office — used in BG Clear SMS to tell new hires when/where meetings are
-  office_meeting_info: {
-    'Orange County': { days: '', time: '', address: '' },  // ← UPDATE
-    'Newport Beach': { days: '', time: '', address: '' },  // ← UPDATE
-  },
-
-  // ── Calendar ───────────────────────────────────────────────────────────────
-  // ← UPDATE or remove — Google Calendar embed URL for the Calendar tab.
-  // To disable the calendar tab entirely, set this to null.
-  calendar_src: 'https://calendar.google.com/calendar/embed?height=600&wkst=1&ctz=America%2FLos_Angeles&showPrint=0&src=Y19hYTdhNGFiZTBhZmM5NjY3OGYyOWI0MGQxYzE4YWI4ZWZiMmQxNGU1M2UxNTc3ZDlmMTQxMTMyNjQwMTNhYzE4QGdyb3VwLmNhbGVuZGFyLmdvb2dsZS5jb20&src=Y18yMjM2NGFhMzkyOGU0ZmZiZDNlM2U5MTBjNjk3M2E0NmFlZDk5OWJjZjk5NDYzYjk0ZTA2MjA2Y2Y1YWFhNjBjQGdyb3VwLmNhbGVuZGFyLmdvb2dsZS5jb20&color=%23d50000&color=%23f4511e',
 
   // ── Skin / Accent Colors ───────────────────────────────────────────────────
   accent: {
@@ -88,20 +81,16 @@ const CONSUL_CONFIG = {
 // ══════════════════════════════════════════════════════════════════════════════
 // DEPLOYMENT CHECKLIST — new office setup
 //
-//  1. sheets_id            → customer's Google Sheet ID
-//  2. oauth_client_id      → customer's Google Cloud project OAuth client
-//  3. admin_email          → delete notification recipient
-//  4. admin_phone          → SMS alert recipient (Textbelt)
-//  5. office_admin_email   → same as admin or separate office contact
-//  6. office_admin_phone   → same as admin or separate office contact
-//  7. admin_display_name   → full name used in onboarding SMS sign-off
-//  8. hr_sms_number        → HR text number shown in I-9/BG SMS
-//  9. offices              → customer's office names (must match Sheet data exactly)
-// 10. compare_offices      → offices to include in comparison view
-// 11. office_colors        → update keys to match new office names
-// 12. office_meeting_info  → days, time, address per office for BG Clear SMS
-// 13. calendar_src         → customer's Google Calendar embed URL, or set null
-// 14. SQUAD_DB             → update in index.html with customer's squad names/leaders
-// 15. tagline              → optional — update if customer has their own culture phrase
-// 16. brand                → optional — update if customer has a team/office brand name
+//  1. sheets_id            → the team's Google Sheet ID
+//  2. gateway_url          → the Consul Gateway web app URL
+//  3. oauth_client_id      → Google Cloud project OAuth client (direct mode only)
+//  4. admin_email / phone  → alert recipient
+//  5. office_admin_*       → same as admin or a separate office contact
+//  6. admin_display_name   → full name used in onboarding sign-off
+//  7. hr_sms_number        → HR number shown in I-9/BG messages
+//  8. offices              → this deployment's office names (must match the Sheet exactly)
+//  9. compare_offices      → offices to include in the comparison view
+// 10. office_colors        → one color per office in the region
+// 11. region_label         → name of the region shown on graphics
+// 12. tagline / brand      → optional, the team's own phrase and name
 // ══════════════════════════════════════════════════════════════════════════════
